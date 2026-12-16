@@ -1,0 +1,694 @@
+﻿<Window x:Class="WpfApp1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfApp1"
+        mc:Ignorable="d"
+        Title="MainWindow"
+        Background="#181818"
+        WindowState="Maximized">
+    <Window.Resources>
+        <Style x:Key="Obvodka" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#CCCCCC" />
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style x:Key="Fon" TargetType="Border">
+            <Setter Property="Background" Value="#232325"/>
+            <Setter Property="Margin" Value="5,0"/>
+        </Style>
+        <Style x:Key="TextBox_param" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+        <Style x:Key="TextBlok_param" TargetType="TextBlock">
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="BlackKomboBoxItem" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Margin="4,2" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A3A3D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BLackKomboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#232325"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource BlackKomboBoxItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"/>
+                            <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Style>
+                                    <Style TargetType="ToggleButton">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Border Background="Transparent"/>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ToggleButton.Style>
+                            </ToggleButton>
+                            <ContentPresenter Margin="12,0,30,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+                            <Path x:Name="Arrow" Fill="White" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Data="M 0 0 L 4 4 L 8 0 Z" IsHitTestVisible="False"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                                <Border Background="#232325" CornerRadius="6" Margin="0,4,0,0" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="300">
+                                    <ScrollViewer>
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#2B2B2E"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="Arrow" Property="Data" Value="M 0 4 L 4 0 L 8 4 Z"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Galochka" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Height" Value="15"/>
+            <Setter Property="Width" Value="15"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="5" >
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Content" Value=""/>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Content" Value="✓"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Spas_life_or_death" TargetType="ToggleButton">
+            <Setter Property="Margin" Value="2.5,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="10"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <TransformGroup>
+                        <ScaleTransform/>
+                        <SkewTransform/>
+                        <RotateTransform Angle="45"/>
+                        <TranslateTransform/>
+                    </TransformGroup>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bg" Background="Transparent" BorderBrush="#CCCCCC" BorderThickness="1"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#CCCCCC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DrawingBrush x:Key="RichTextBox_background" TileMode="Tile" Stretch="None" Viewport="0,0,20,20" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#232325">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,20,20"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing>
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#CCCCCC" Thickness="1"/>
+                        </GeometryDrawing.Pen>
+                        <GeometryDrawing.Geometry>
+                            <GeometryGroup>
+                                <LineGeometry StartPoint="0,0" EndPoint="20,0"/>
+                                <LineGeometry StartPoint="0,0" EndPoint="0,20"/>
+                            </GeometryGroup>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <ScrollViewer Grid.Column="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="0.1*"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <WrapPanel Orientation="Horizontal" Grid.Row="0">
+                        <Border Style="{StaticResource Obvodka}" Height="Auto" Width="Auto">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition Height="2*"/>
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <Border Style="{StaticResource Fon}">
+                                            <TextBox Style="{StaticResource TextBox_param}" Text="Пред"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource TextBlok_param}" Text="предыстория"/>
+                                        <Border Style="{StaticResource Fon}">
+                                            <TextBox Style="{StaticResource TextBox_param}" Text="dfg"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource TextBlok_param}" Text="вид"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <Border Style="{StaticResource Fon}">
+                                            <TextBox Style="{StaticResource TextBox_param}" Text="Йцу"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource TextBlok_param}" Text="класс"/>
+                                        <Border Style="{StaticResource Fon}">
+                                            <TextBox Style="{StaticResource TextBox_param}" Text="sdhfsj\hfb"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource TextBlok_param}" Text="подкласс"/>
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel>
+                                    <Border Style="{StaticResource Fon}" Width="300">
+                                        <TextBox FontSize="14" Style="{StaticResource TextBox_param}" Text="Асфель"/>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource TextBlok_param}" Text="имя персонажа" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border CornerRadius="90" Style="{StaticResource Obvodka}" Height="100" Width="80">
+                            <StackPanel>
+                                <Border Margin="0,10,0,0" HorizontalAlignment="Center" Style="{StaticResource Fon}">
+                                    <TextBox Style="{StaticResource TextBox_param}" Text="1"/>
+                                </Border>
+                                <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" Text="уровень"/>
+                                <Border Style="{StaticResource Fon}" HorizontalAlignment="Center">
+                                    <TextBox Style="{StaticResource TextBox_param}" Text="0"/>
+                                </Border>
+                                <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" Text="опыт"/>
+                            </StackPanel>
+                        </Border>
+                        <Grid Margin="5" Height="105" Width="105">
+                            <Path Stroke="#CCCCCC" StrokeThickness="2">
+                                <Path.Data>
+                                    <PathGeometry>
+                                        <PathFigure StartPoint="0,0" IsClosed="True">
+                                            <LineSegment Point="100,0"/>
+                                            <LineSegment Point="100,60"/>
+                                            <LineSegment Point="50,100"/>
+                                            <LineSegment Point="0,60"/>
+                                        </PathFigure>
+                                    </PathGeometry>
+                                </Path.Data>
+                            </Path>
+                            <TextBlock Style="{StaticResource TextBlok_param}" Margin="5" HorizontalAlignment="Center" VerticalAlignment="Top" Text="класс защиты"/>
+                            <Border Style="{StaticResource Fon}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,30" Height="Auto">
+                                <TextBox Style="{StaticResource TextBox_param}" FontSize="25" Text="10"/>
+                            </Border>
+                            <ToggleButton Style="{StaticResource Galochka}" Margin="0,0,20,35" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                            <TextBlock Foreground="White" Margin="20,0,0,35" HorizontalAlignment="Center" VerticalAlignment="Bottom" Height="Auto" Width="Auto" Text="Щит"/>
+                        </Grid>
+                        <Border Style="{StaticResource Obvodka}" Height="Auto" Width="Auto">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition Height="8*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Margin="0,5" Style="{StaticResource Fon}" Height="20" Width="30" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                            <TextBox Style="{StaticResource TextBox_param}" HorizontalAlignment="Center" Text="10"/>
+                                        </Border>
+                                        <TextBlock Margin="5,0,5,30" Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="тек."/>
+                                        <Border Margin="0,5" Grid.Column="1" Style="{StaticResource Fon}" Height="20" Width="30" VerticalAlignment="Top">
+                                            <TextBox Style="{StaticResource TextBox_param}" HorizontalAlignment="Center" Text="0"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Margin="5,0,5,30" Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="врем."/>
+                                        <Border Margin="0,5" Grid.Column="2" Style="{StaticResource Fon}" Height="20" Width="30" VerticalAlignment="Top">
+                                            <TextBox Style="{StaticResource TextBox_param}" HorizontalAlignment="Center" Text="10"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="2" Margin="5,0,5,30" Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="макс."/>
+                                    </Grid>
+                                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource TextBlok_param}" Text="Хиты"/>
+                                </Grid>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Style="{StaticResource TextBlok_param}" Text="кости хитов" Height="Auto"/>
+                                    <StackPanel Margin="0,5" Orientation="Horizontal">
+                                        <Border Style="{StaticResource Fon}" Width="30">
+                                            <TextBox Style="{StaticResource TextBox_param}" HorizontalAlignment="Center" Text="1"/>
+                                        </Border>
+                                        <TextBlock Margin="0" Style="{StaticResource TextBlok_param}" Text="/"/>
+                                        <Border Style="{StaticResource Fon}" Width="30">
+                                            <TextBox Style="{StaticResource TextBox_param}" HorizontalAlignment="Center" Text="1"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource TextBlok_param}" >
+                                    текущие/
+                                    <LineBreak />
+                                    максимум
+                                    </TextBlock>
+                                    <ComboBox Style="{StaticResource BLackKomboBox}" Width="70" Height="25" SelectedIndex="0">
+                                        <ComboBoxItem Content="d6"/>
+                                        <ComboBoxItem Content="d8"/>
+                                        <ComboBoxItem Content="d10"/>
+                                        <ComboBoxItem Content="d12"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource TextBlok_param}">
+                                    спасброски от
+                                    <LineBreak />
+                                    смерти
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ToggleButton Style="{StaticResource Spas_life_or_death}"/>
+                                        <ToggleButton Style="{StaticResource Spas_life_or_death}"/>
+                                        <ToggleButton Style="{StaticResource Spas_life_or_death}"/>
+                                        <TextBlock Style="{StaticResource TextBlok_param}" Text="успехи"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ToggleButton Style="{StaticResource Spas_life_or_death}"/>
+                                        <ToggleButton Style="{StaticResource Spas_life_or_death}"/>
+                                        <ToggleButton Style="{StaticResource Spas_life_or_death}"/>
+                                        <TextBlock Style="{StaticResource TextBlok_param}" Text="провалы"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </WrapPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal">
+                        <Border VerticalAlignment="Center" Height="2" Width="300" Background="#CCCCCC" Margin="10,0"/>
+                        <TextBlock FontSize="20" VerticalAlignment="Bottom" HorizontalAlignment="Center" Style="{StaticResource TextBlok_param}" Text="Dungeon Master Short"/>
+                        <Border VerticalAlignment="Center" Height="2" Width="290" Background="#CCCCCC" Margin="10,0"/>
+                    </StackPanel>
+                </Grid>
+                <WrapPanel Grid.Row="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="1.7*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="162.5"/>
+                                    <ColumnDefinition Width="162.5"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel>
+                                            <TextBlock Margin="15,5,15,5" HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="БОНУС ВЛАДЕНИЯ"/>
+                                            <Border Margin="5" Style="{StaticResource Fon}" Width="50" BorderThickness="1" BorderBrush="#CCCCCC">
+                                                <TextBox FontSize="15" Style="{StaticResource TextBox_param}" Width="25" HorizontalAlignment="Center" Text="+2"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel Margin="0,0,0,5">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="СИЛА"/>
+                                            <Grid>
+                                                <Border Width="40" Height="40" BorderThickness="1" BorderBrush="#CCCCCC" CornerRadius="100" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="+0"></TextBox>
+                                                </Border>
+                                                <Border Margin="0,0,25,0" Width="35" Height="25" BorderThickness="0,1,1,1" HorizontalAlignment="Right" BorderBrush="#CCCCCC" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="10"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="7" Text="МОДИФИКАТОР    ЗНАЧЕНИЕ"/>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Спасбросок"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Атлетика"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel Margin="0,0,0,5">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="ЛОВКОСТЬ"/>
+                                            <Grid>
+                                                <Border Width="40" Height="40" BorderThickness="1" BorderBrush="#CCCCCC" CornerRadius="100" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="+0"></TextBox>
+                                                </Border>
+                                                <Border Margin="0,0,25,0" Width="35" Height="25" BorderThickness="0,1,1,1" HorizontalAlignment="Right" BorderBrush="#CCCCCC" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="10"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="7" Text="МОДИФИКАТОР    ЗНАЧЕНИЕ"/>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Спасбросок"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Акробатика"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Ловкость рук"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Скрытность"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel Margin="0,0,0,5">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="ТЕЛОСЛОЖЕНИЕ"/>
+                                            <Grid>
+                                                <Border Width="40" Height="40" BorderThickness="1" BorderBrush="#CCCCCC" CornerRadius="100" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="+0"></TextBox>
+                                                </Border>
+                                                <Border Margin="0,0,25,0" Width="35" Height="25" BorderThickness="0,1,1,1" HorizontalAlignment="Right" BorderBrush="#CCCCCC" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="10"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="7" Text="МОДИФИКАТОР    ЗНАЧЕНИЕ"/>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Спасбросок"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" Text="ИСТОЩЕНИЕ"/>
+                                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="10" Text="ГЕРОИЧЕСКОЕ ВДОХНОВЕНИЕ"/>
+                                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="2.5"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel Margin="0,0,0,5">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="ИНТЕЛЕКТ"/>
+                                            <Grid>
+                                                <Border Width="40" Height="40" BorderThickness="1" BorderBrush="#CCCCCC" CornerRadius="100" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="+0"></TextBox>
+                                                </Border>
+                                                <Border Margin="0,0,25,0" Width="35" Height="25" BorderThickness="0,1,1,1" HorizontalAlignment="Right" BorderBrush="#CCCCCC" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="10"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="7" Text="МОДИФИКАТОР    ЗНАЧЕНИЕ"/>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Спасбросок"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Анализ"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="История"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Магия"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Природа"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Религия"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel Margin="0,0,0,5">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="МУДРОСТЬ"/>
+                                            <Grid>
+                                                <Border Width="40" Height="40" BorderThickness="1" BorderBrush="#CCCCCC" CornerRadius="100" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="+0"></TextBox>
+                                                </Border>
+                                                <Border Margin="0,0,25,0" Width="35" Height="25" BorderThickness="0,1,1,1" HorizontalAlignment="Right" BorderBrush="#CCCCCC" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="10"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="7" Text="МОДИФИКАТОР    ЗНАЧЕНИЕ"/>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Спасбросок"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Восприятие"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Выживание"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Медицина"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Проницательность"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Уход за животными"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Obvodka}">
+                                        <StackPanel Margin="0,0,0,5">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Style="{StaticResource TextBlok_param}" Text="ХАРИЗМА"/>
+                                            <Grid>
+                                                <Border Width="40" Height="40" BorderThickness="1" BorderBrush="#CCCCCC" CornerRadius="100" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="+0"></TextBox>
+                                                </Border>
+                                                <Border Margin="0,0,25,0" Width="35" Height="25" BorderThickness="0,1,1,1" HorizontalAlignment="Right" BorderBrush="#CCCCCC" Background="#232325">
+                                                    <TextBox Style="{StaticResource TextBox_param}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="10"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" HorizontalAlignment="Center" FontSize="7" Text="МОДИФИКАТОР    ЗНАЧЕНИЕ"/>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Спасбросок"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Выступление"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Запугивание"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Обман"/>
+                                            </StackPanel>
+                                            <Border Margin="5,2" Background="Transparent" BorderThickness="0,0.5,0,0" BorderBrush="#CCCCCC"/>
+                                            <StackPanel Margin="5,2" Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="+0"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" FontSize="10" Text="Убеждение"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <Border Grid.Row="1" Style="{StaticResource Obvodka}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource TextBlok_param}" Text="Владение снаряжением и умения"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource TextBlok_param}" Text="Доспехи"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Лёгкие"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Средние"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Тяжёлые"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Щит"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Style="{StaticResource TextBlok_param}" Text="Оружие"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Простое"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Воинское"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ToggleButton Style="{StaticResource Galochka}" Margin="5"/>
+                                                <TextBlock Style="{StaticResource TextBlok_param}" VerticalAlignment="Center" Text="Другое"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource TextBlok_param}" Text="Владение инструментами и языками"/>
+                                    <RichTextBox Width="Auto" Height="150" Margin="5" Foreground="White" BorderThickness="1" BorderBrush="#CCCCCC" CaretBrush="White" Background="{StaticResource RichTextBox_background}">
+                                        <FlowDocument>
+                                            <FlowDocument.Resources>
+                                                <Style TargetType="Paragraph">
+                                                    <Setter Property="Margin" Value="0"/>
+                                                    <Setter Property="LineHeight" Value="16"/>
+                                                    <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+                                                </Style>
+                                            </FlowDocument.Resources>
+                                        </FlowDocument>
+                                    </RichTextBox>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </WrapPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
