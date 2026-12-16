@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#181818">
+        <title>Лист персонажа D&amp;D 2024</title>
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+        <style>
+            :root { color-scheme:dark; --bg:#181818; --paper:#1a1a1b; --panel:#1c1c1e; --field:#232325; --line:#56565a; --soft:#303033; --text:#d4d4d6; --bright:#ededef; --muted:#a5a5a9; --accent:#a495f1; }
+            * { box-sizing:border-box; margin:0; padding:0; }
+            html { -webkit-text-size-adjust:100%; }
+            body { min-width:0; padding:0 12px 80px; background:var(--bg); color:var(--text); font:13px/1.35 "Open Sans","Segoe UI",Arial,sans-serif; }
+            button,input,textarea,select { font:inherit; color:inherit; }
+            button { cursor:pointer; touch-action:manipulation; }
+            input:not([type=checkbox]),textarea,select { background:var(--field); border:1px solid transparent; border-radius:0; color:var(--bright); outline:none; }
+            input:not([type=checkbox]):focus,textarea:focus,select:focus { border-color:var(--accent); }
+            input[type=checkbox] { margin:0; accent-color:var(--accent); }
+            input[type=number] { appearance:textfield; -moz-appearance:textfield; }
+            input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; }
+            .lbl { display:block; color:var(--bright); font-size:8px; font-weight:700; letter-spacing:.02em; line-height:1.15; text-transform:uppercase; }
+            .inp { width:100%; padding:4px 5px; border:0; border-bottom:1px solid #46464a; background:var(--field); color:var(--bright); font-size:11px; }
+            /* панель */
+            .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%; max-width:864px; margin:16px auto 10px; }
+            .tbtn { padding:6px 10px; border:1px solid #38383b; border-radius:4px; background:#212123; color:#bdbdbf; font-size:11px; line-height:1.2; }
+            .tbtn:hover { background:#29292c; color:#fff; }
+            .year { display:inline-flex; align-items:center; padding:6px 10px; border:1px solid #38383b; border-radius:4px; background:#363639; color:#fff; font-size:13px; line-height:1.35; }
+            #saveHint { margin-left:auto; color:#85858a; font-size:10px; }
+
+            /* страницы и блоки */
+            .sheet { width:100%; max-width:864px; margin:0 auto 24px; padding:10px 8px 14px; border:1px solid #29292c; border-radius:3px; background:var(--paper); box-shadow:0 8px 26px rgba(0,0,0,.16); }
+            .blk { position:relative; padding:7px; border:1px solid var(--line); border-radius:2px; background:var(--panel); }
+            .col { display:flex; flex-direction:column; gap:10px; min-width:0; }
+            textarea { display:block; width:100%; min-height:100px; padding:6px 7px; resize:none; border:0; outline:none; color:#e4e4e6; font-size:10.5px; line-height:16px; background-color:#1d1d1f; background-image:linear-gradient(#29292c 1px,transparent 1px),linear-gradient(90deg,#29292c 1px,transparent 1px); background-size:16px 16px; background-attachment:local; }
+            textarea:focus { background-color:#202024; }
+            .textblock > .lbl { margin-bottom:4px; font-size:9px; }
+
+            /* верхняя строка */
+            .sheet-top { display:grid; grid-template-columns:334px 92px 96px minmax(0,1fr); gap:6px; min-height:122px; }
+            .main-info { display:flex; flex-direction:column; justify-content:space-between; padding:6px 10px; }
+            .main-info label { display:flex; flex-direction:column; gap:1px; min-width:0; }
+            .main-info .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+            .main-info .lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+            .level-box { display:flex; justify-content:center; }
+            .level-circle { display:flex; flex-direction:column; align-items:center; justify-content:center; width:88px; height:106px; margin-top:2px; gap:1px; border:2px solid #818186; border-radius:50%; background:var(--paper); text-align:center; }
+            .level-circle input { width:46px; height:26px; padding:0; border:0; background:var(--field); color:var(--bright); font-size:20px; line-height:1; text-align:center; }
+            .level-circle input.xp { height:18px; font-size:10px; }
+            .level-circle .lbl { color:#c4c4c7; font-size:7px; }
+            .ac-shield { position:relative; display:flex; align-items:flex-start; justify-content:center; }
+            .ac-shield svg { width:94px; height:112px; margin-top:1px; }
+            .ac-shield path { fill:var(--panel); stroke:#89898e; stroke-width:1.5; }
+            .ac-shield .shield-label { position:absolute; top:9px; max-width:70px; color:#eee; font-size:8px; line-height:1.1; text-align:center; }
+            .ac-shield .ac { position:absolute; top:29px; width:52px; padding:1px 0; border:0; background:var(--field); color:var(--bright); font-size:24px; text-align:center; }
+            .ac-shield .shield-check { position:absolute; top:67px; display:flex; align-items:center; gap:4px; color:#c2c2c5; font-size:8px; }
+            .vitality { display:grid; grid-template-columns:1.4fr .85fr 1fr; padding:4px 2px; }
+            .vitality > div { min-width:0; padding:0 5px; }
+            .vitality > div + div { border-left:1px solid var(--soft); }
+            .vcap { margin-bottom:5px; color:var(--bright); font-size:8px; font-weight:700; line-height:1.1; text-align:center; text-transform:uppercase; }
+            .hp-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:4px; }
+            .hp-grid label { display:flex; flex-direction:column; gap:2px; min-width:0; }
+            .hp-grid .inp { height:32px; padding:0; border:0; font-size:15px; text-align:center; }
+            .hp-grid label:nth-child(2) .inp { font-size:12px; }
+            .hp-grid .lbl { color:#b7b7bb; font-size:5.2px; text-align:center; white-space:nowrap; }
+            .dice { display:flex; align-items:center; justify-content:center; gap:3px; }
+            .dice .inp { width:29px; padding:1px 0; border:0; background:var(--field); font-size:11px; text-align:center; }
+            .dice span { color:#aaa; }
+            .dice-hint { margin:2px 0 3px; color:#a7a7ab; font-size:6px; font-weight:700; text-align:center; text-transform:uppercase; }
+            .vitality select { display:block; width:100%; height:23px; padding:0 2px; border:0; background:var(--field); color:var(--bright); font-size:11px; text-align:center; }
+            .death-row { display:flex; align-items:center; justify-content:center; gap:3px; margin:7px 0 5px; }
+            .death-row .lbl { width:33px; color:#b7b7bb; font-size:6px; white-space:nowrap; }
+            .diamond { width:9px; height:9px; border:1px solid #89898e; border-radius:0; background:transparent; transform:rotate(45deg); appearance:none; -webkit-appearance:none; }
+            .diamond:checked { background:#bdbdc4; }
+
+            /* логотип */
+            .logo-strip { position:relative; margin:5px 0 6px; padding:7px 0; color:#c1bcaf; font:20px Georgia,serif; text-align:center; line-height:1.1; }
+            .logo-strip::before, .logo-strip::after { position:absolute; top:50%; width:37%; height:1px; content:""; background:var(--line); }
+            .logo-strip::before { left:0; }
+            .logo-strip::after { right:0; }
+
+            /* страница 1 */
+            .page1-main { display:grid; grid-template-columns:310px minmax(0,1fr); gap:12px; align-items:stretch; }
+            .abilities-cols { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:8px; }
+            .ab-col { display:flex; flex-direction:column; gap:8px; min-width:0; }
+            .prof-bonus { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 6px; text-align:center; }
+            .prof-bonus .lbl { font-size:9px; }
+            .prof-bonus .inp { width:54px; padding:3px 0; border:1px solid #7d7d82; background:var(--field); color:var(--bright); font-size:17px; text-align:center; }
+            .ability { padding:7px 8px 6px; text-align:center; }
+            .ability > .lbl { margin-bottom:3px; font-size:9px; }
+            .ab-row { display:flex; align-items:center; justify-content:center; margin-bottom:2px; }
+            .mod { width:42px; height:42px; flex:none; padding:0; border:2px solid #7d7d82; border-radius:50%; background:var(--field); color:var(--bright); font-size:19px; line-height:1; }
+            .mod:hover { border-color:var(--accent); }
+            .ability .score { width:40px; height:28px; margin-left:-4px; padding:0; border:1px solid #7d7d82; border-left:0; border-radius:0 2px 2px 0; background:var(--field); color:var(--bright); font-size:16px; text-align:center; }
+            .ab-labels { display:flex; justify-content:center; gap:22px; margin-bottom:4px; }
+            .ab-labels .lbl { color:#a7a7ab; font-size:6px; }
+            .skill-row { display:flex; align-items:center; gap:4px; min-height:22px; padding:2px 0; border-top:1px solid var(--soft); color:#ceced1; font-size:9.5px; line-height:1.08; text-align:left; }
+            .skill-row input { width:11px; height:11px; flex:none; }
+            .skill-row input.expertise { outline:2px solid var(--accent); outline-offset:1px; border-radius:2px; }
+            .skill-row .b { width:21px; flex:none; color:var(--bright); font-weight:700; }
+            .skill-row .nm { flex:1; min-width:0; overflow-wrap:anywhere; }
+            .skill-row.save { font-weight:700; }
+            .exh { padding:7px 5px; text-align:center; }
+            .exh > .lbl { font-size:8px; }
+            .exh.dead { border-color:#b45b54; }
+            .exh.dead > .lbl { color:#ff9e92; }
+            .exh-row { display:flex; justify-content:center; gap:6px; margin-top:4px; }
+            .exh-row input { width:13px; height:13px; }
+            .profs { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; }
+            .profs textarea { flex:1 1 auto; min-height:130px; }
+            .prof-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 8px; }
+            .prof-item { display:flex; align-items:center; gap:5px; font-size:10px; line-height:1.65; }
+            .prof-item input { width:11px; height:11px; }
+            .mini-grid { display:grid; grid-template-columns:1fr 1fr 1fr 1.45fr; gap:8px; }
+            .mini-grid > .blk { padding:6px 7px; text-align:center; }
+            .mini-grid .lbl { margin-bottom:4px; white-space:nowrap; }
+            .mini-grid input { width:100%; height:29px; padding:0 3px; border:0; background:var(--field); color:var(--bright); font-size:18px; line-height:1; text-align:center; }
+            .mini-grid input.small { padding:0 5px; font-size:10.5px; text-align:left; }
+            .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+            .two-col .textblock, .col > .textblock { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; }
+            .two-col textarea { min-height:150px; }
+            .col > .textblock textarea { flex:1 1 auto; min-height:50px; }
+            .feature-box { flex:1 1 auto; min-height:220px; }
+
+            /* таблицы */
+            .tbl { width:100%; border-collapse:collapse; table-layout:fixed; }
+            .tbl th { padding:3px 4px; border-bottom:1px solid var(--line); color:var(--muted); font-size:7.5px; font-weight:600; line-height:1.08; text-align:left; }
+            .tbl td { height:26px; padding:0; border-bottom:1px solid var(--soft); }
+            .tbl tr:last-child td { border-bottom:0; }
+            .tbl td:not(:last-child), .tbl th:not(:last-child) { border-right:1px solid var(--soft); }
+            .tbl input:not([type=checkbox]) { width:100%; height:25px; padding:0 4px; border:0; background:transparent; color:var(--bright); font-size:9.5px; }
+            .tbl input:not([type=checkbox]):focus { background:#26262c; }
+            .tbl input[type=number] { padding:0; text-align:center; }
+            .tbl input[type=checkbox] { width:10px; height:10px; }
+            .tbl .check { text-align:center; }
+            .weapons th:nth-child(1) { width:35%; } .weapons th:nth-child(2) { width:20%; } .weapons th:nth-child(3) { width:20%; } .weapons th:nth-child(4) { width:25%; }
+            #spellTable th:nth-child(1) { width:28px; } #spellTable th:nth-child(2) { width:27%; } #spellTable th:nth-child(3) { width:16%; } #spellTable th:nth-child(4) { width:14%; } #spellTable th:nth-child(5), #spellTable th:nth-child(6), #spellTable th:nth-child(7) { width:26px; }
+            .slots th { text-align:center; } .slots td:first-child { color:var(--bright); font-weight:700; font-size:10px; padding-left:2px; } .slots td { height:24px; }
+
+            /* страницы 2-3 */
+            .sheet.page2 { display:grid; grid-template-columns:310px minmax(0,1fr); gap:12px; }
+            .sheet.page2 > .col, .notes-grid .col { min-height:1020px; }
+            .notes-grid { display:grid; gap:12px; }
+            .notes3 { grid-template-columns:1.6fr 1fr; }
+            .portrait { display:flex; flex:0 0 380px; flex-direction:column; }
+            .avatar-box { display:flex; flex:1 1 auto; align-items:center; justify-content:center; min-height:250px; margin-top:8px; border:1px dashed #55555a; background:#202022; color:#8d8d92; font-size:11px; text-align:center; }
+            /* страница 4 */
+            .sheet.page4 { display:grid; grid-template-columns:560px minmax(0,1fr); gap:12px; }
+            .spell-info { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; text-align:center; }
+            .spell-info .v { min-height:24px; color:var(--bright); font-size:18px; font-weight:700; line-height:1.1; }
+            .spell-info .lbl { margin-top:2px; font-size:6.8px; }
+            .sheet.page4 .mini-grid { grid-template-columns:1fr 1fr; }
+            .sheet.page4 .mini-grid .blk { height:56px; padding:5px 6px; }
+            .sheet.page4 .mini-grid .val { display:flex; align-items:center; justify-content:center; height:31px; color:var(--bright); font-size:10px; font-weight:600; text-align:center; }
+            .sheet.page4 .mini-grid select { width:100%; height:30px; padding:0 2px; border:0; background:var(--field); color:var(--bright); font-size:10px; text-align:center; }
+            .line-label { display:flex; align-items:center; gap:6px; margin-top:6px; }
+            .line-label .lbl { flex:none; white-space:nowrap; }
+            .line-label .inp { flex:1; min-width:0; }
+            .attune-row { display:flex; align-items:center; gap:5px; margin-top:4px; }
+            .attune-row .inp { flex:1; min-width:0; }
+            .coins { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:6px; }
+            .coin { display:flex; flex-direction:column; gap:2px; padding:4px; border:1px solid var(--soft); background:var(--field); text-align:center; }
+            .coin .lbl { color:var(--muted); font-size:7px; }
+            .coin .inp { border:0; background:transparent; padding:0; font-size:13px; text-align:center; }
+
+            /* PDF и сообщения */
+            .pdf-btn { position:fixed; right:20px; bottom:20px; z-index:20; width:46px; height:46px; padding:0; border:0; border-radius:50%; background:#5d4ad1; box-shadow:0 4px 14px rgba(0,0,0,.35); color:#fff; font-size:11px; font-weight:700; }
+            .pdf-btn:hover { background:#6d59e2; }
+            .toast { position:fixed; bottom:24px; left:50%; z-index:25; max-width:90vw; padding:9px 14px; border:1px solid #4c4c51; border-radius:5px; background:#27272b; color:#f0f0f1; font-size:11px; text-align:center; opacity:0; pointer-events:none; transform:translate(-50%,15px); transition:.18s; }
+            .toast.show { opacity:1; transform:translate(-50%,0); }
+
+            .dice-dialog { width:min(640px,calc(100vw - 24px)); margin:auto; padding:0; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--text); }
+            .dice-dialog::backdrop { background:rgba(0,0,0,.62); }
+            .dice-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--line); }
+            .dice-head h2 { margin:0; color:var(--bright); font-size:18px; }
+            .dice-close { padding:0 4px; border:0; background:none; color:var(--muted); font-size:22px; line-height:1; }
+            .dice-body { display:flex; flex-direction:column; gap:14px; max-height:calc(100vh - 110px); padding:14px 16px 16px; overflow-y:auto; }
+            .dice-label { display:block; margin-bottom:5px; color:var(--bright); font-size:9px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; }
+            .dice-buttons { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+            .dice-buttons button { padding:12px 4px; border:1px solid #4a4a4f; border-radius:4px; background:var(--field); color:var(--bright); font-size:15px; font-weight:700; }
+            .dice-buttons button:hover { border-color:var(--accent); }
+            .dice-last { display:flex; align-items:center; justify-content:center; min-height:48px; margin-top:8px; gap:6px; border:1px solid var(--soft); border-radius:4px; background:var(--panel); color:var(--bright); font-size:15px; }
+            .dice-last b { font-size:24px; }
+            .dice-manual { display:grid; grid-template-columns:90px 110px minmax(0,1fr) auto; align-items:end; gap:8px; }
+            .dice-manual select,.dice-manual input { width:100%; padding:7px 8px; border-bottom:1px solid #46464a; background:var(--field); color:var(--bright); font-size:11px; }
+            .dice-manual .tbtn { padding:8px 12px; font-size:12px; }
+            .dice-log-head { display:flex; align-items:center; justify-content:space-between; }
+            .dice-log-head .dice-label { margin-bottom:0; }
+            .dice-log-head .tbtn { padding:4px 8px; font-size:10px; }
+            .dice-log { max-height:220px; margin-top:4px; overflow-y:auto; border-top:1px solid var(--soft); }
+            .dice-entry { display:grid; grid-template-columns:42px 56px minmax(0,1fr); align-items:center; gap:8px; padding:5px 4px; border-bottom:1px solid var(--soft); font-size:11px; }
+            .dice-entry:last-child { border-bottom:0; }
+            .dice-entry b { color:var(--bright); }
+            .dice-time { color:var(--muted); font-size:10px; }
+            .dice-kind { color:var(--accent); font-size:9px; font-weight:700; text-transform:uppercase; }
+            .dice-kind.irl { color:#e4c26a; }
+            .dice-empty { padding:9px 4px; color:var(--muted); font-size:11px; }
+
+            .task-dialog { width:min(760px,calc(100vw - 24px)); margin:auto; padding:0; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--text); }
+            .task-dialog::backdrop { background:rgba(0,0,0,.62); }
+            .task-body { max-height:calc(100vh - 110px); padding:14px 16px 16px; overflow-y:auto; }
+            .task-lists { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+            .task-panel { display:flex; flex-direction:column; min-width:0; padding:10px; border:1px solid var(--line); border-radius:4px; background:var(--panel); }
+            .task-title { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+            .task-title h3 { margin:0; color:var(--bright); font-size:13px; }
+            .task-count { color:var(--muted); font-size:9px; }
+            .task-list { display:flex; flex-direction:column; gap:4px; min-height:96px; max-height:260px; margin:10px 0; overflow-y:auto; }
+            .task-item { display:flex; align-items:center; gap:6px; padding:5px 6px; border:1px solid var(--soft); border-radius:3px; background:var(--field); font-size:11px; }
+            .task-item label { display:flex; align-items:center; flex:1; gap:7px; min-width:0; cursor:pointer; }
+            .task-item label span { overflow-wrap:anywhere; }
+            .task-item input { flex:none; }
+            .task-item.done label span { color:var(--muted); text-decoration:line-through; }
+            .task-del { flex:none; padding:0 2px; border:0; background:none; color:var(--muted); font-size:16px; line-height:1; }
+            .task-del:hover { color:#ff9e92; }
+            .task-add { display:flex; gap:6px; margin-top:auto; }
+            .task-add input { flex:1; min-width:0; padding:7px 8px; border-bottom:1px solid #46464a; background:var(--field); color:var(--bright); font-size:11px; }
+            .task-add .tbtn { flex:none; padding:7px 10px; font-size:11px; }
+            .task-clear { align-self:flex-start; margin-top:8px; padding:3px 0; border:0; background:none; color:var(--muted); font-size:9px; text-decoration:underline; }
+            .task-clear:hover { color:var(--bright); }
+            .task-empty { padding:8px 2px; color:var(--muted); font-size:10px; }
+
+            @media (max-width:900px) {
+                body { padding:0 8px 96px; font-size:14px; }
+                .toolbar { margin:10px 0 8px; gap:6px; }
+                .tbtn, .year { padding:8px 12px; font-size:13px; }
+                #saveHint { font-size:11px; }
+
+                .sheet { padding:8px 6px 12px; margin-bottom:16px; }
+
+                /* верхняя строка: инфо на всю ширину, уровень и КЗ в ряд, хиты на всю */
+                .sheet-top { grid-template-columns:1fr 1fr; min-height:0; gap:8px; }
+                .main-info { grid-column:1 / -1; padding:8px 10px; gap:8px; }
+                .vitality { grid-column:1 / -1; padding:6px 2px; }
+                .level-box, .ac-shield { align-items:center; min-height:124px; }
+                .ac-shield svg { width:100px; height:120px; }
+                .ac-shield .shield-label { font-size:10px; top:12px; }
+                .ac-shield .ac { top:36px; font-size:26px; width:58px; }
+                .ac-shield .shield-check { top:78px; font-size:10px; gap:6px; }
+                .level-circle { width:96px; height:116px; }
+                .level-circle .lbl { font-size:9px; }
+                .level-circle input { font-size:22px; }
+                .level-circle input.xp { font-size:14px; height:24px; }
+
+                /* хиты крупнее */
+                .vcap { font-size:11px; margin-bottom:6px; }
+                .hp-grid { gap:6px; }
+                .hp-grid .inp { height:44px; }
+                .hp-grid .lbl { font-size:9px; }
+                .dice .inp { width:44px; height:40px; }
+                .dice-hint { font-size:9px; margin:4px 0; }
+                .vitality select { height:40px; font-size:14px; }
+                .death-row { gap:6px; margin:8px 0; }
+                .death-row .lbl { width:49px; font-size:9px; }
+                .diamond { width:18px; height:18px; }
+
+                /* страницы в одну колонку */
+                .page1-main { grid-template-columns:1fr; gap:10px; }
+                .sheet.page2 { grid-template-columns:1fr; }
+                .sheet.page2 > .col, .notes-grid .col { min-height:0; }
+                .notes-grid.notes3 { grid-template-columns:1fr; }
+                .sheet.page4 { grid-template-columns:1fr; }
+                .mini-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+                .two-col { grid-template-columns:1fr; }
+                .portrait { flex:0 0 auto; }
+                .avatar-box { min-height:200px; }
+
+                .sheet input:not([type=checkbox]),
+                .sheet textarea,
+                .sheet select { font-size:16px; }
+                .inp { padding:7px 8px; }
+                textarea { min-height:120px; padding:8px; line-height:20px; }
+                .textblock > .lbl { font-size:11px; margin-bottom:6px; }
+                .col > .textblock textarea { min-height:90px; }
+                .feature-box { min-height:180px; }
+                .two-col textarea { min-height:120px; }
+                .profs textarea { min-height:110px; }
+
+                /* чекбоксы-таргеты */
+                .sheet input[type=checkbox]:not(.diamond) { width:18px; height:18px; }
+                .exh-row { gap:8px; margin-top:6px; }
+                .exh-row input { width:18px; height:18px; }
+                .prof-item { font-size:12px; line-height:1.9; gap:8px; }
+                .prof-item input { width:18px; height:18px; }
+
+                /* характеристики */
+                .ability { padding:10px 8px 8px; }
+                .ability > .lbl { font-size:11px; margin-bottom:4px; }
+                .mod { width:48px; height:48px; font-size:21px; }
+                .ability .score { width:46px; height:34px; font-size:18px; }
+                .ab-labels .lbl { font-size:9px; }
+                .skill-row { min-height:32px; font-size:12px; gap:6px; }
+                .skill-row input { width:18px; height:18px; }
+                .skill-row .b { width:28px; }
+                .exh > .lbl { font-size:10px; }
+                .prof-bonus .inp { font-size:20px; padding:6px 0; }
+
+                /* мини-сетка и таблицы */
+                .mini-grid .lbl { font-size:10px; }
+                .mini-grid input { height:40px; }
+                .mini-grid input.small { font-size:14px; }
+                .tbl th { font-size:10px; padding:6px 4px; }
+                .tbl td { height:40px; }
+                .tbl input:not([type=checkbox]) { height:38px; }
+                .tbl input[type=checkbox] { width:18px; height:18px; }
+
+                /* горизонтальный скролл таблиц */
+                .tbl-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+                .weapons-wrap .tbl { min-width:520px; }
+                #spellTable { min-width:760px; }
+                .slots { min-width:560px; }
+
+                /* заклинания */
+                .spell-info .v { font-size:22px; }
+                .spell-info .lbl { font-size:9px; }
+                .sheet.page4 .mini-grid .blk { height:auto; min-height:70px; }
+                .sheet.page4 .mini-grid select { height:40px; }
+                .sheet.page4 .mini-grid .val { height:38px; font-size:13px; }
+                .line-label { margin-top:10px; gap:8px; }
+                .attune-row { margin-top:8px; gap:8px; }
+                .coins { gap:8px; }
+                .coin { padding:6px 4px; }
+                .coin .lbl { font-size:10px; }
+
+                .pdf-btn { right:12px; bottom:12px; width:52px; height:52px; font-size:12px; }
+                .toast { bottom:80px; font-size:13px; padding:11px 16px; }
+            }
+
+            @media (max-width:560px) {
+                .abilities-cols { grid-template-columns:1fr; }
+                .prof-grid { grid-template-columns:1fr; }
+                .vitality { grid-template-columns:1fr; gap:0; padding:2px 0; }
+                .vitality > div { padding:8px 6px; border-left:0; }
+                .vitality > div + div { border-top:1px solid var(--soft); }
+                .logo-strip { font-size:16px; padding:6px 0; }
+                .dice-buttons { grid-template-columns:repeat(4,1fr); }
+                .dice-manual { grid-template-columns:1fr 1fr; }
+                .dice-manual label:nth-child(3), .dice-manual .tbtn { grid-column:1 / -1; }
+                .task-lists { grid-template-columns:1fr; }
+            }
+
+
+            @media print {
+                @page { size:A4; margin:8mm; }
+                :root { color-scheme:light; }
+                body { min-width:0; padding:0; background:#fff; }
+                .toolbar,.pdf-btn,.toast,.dice-dialog,.task-dialog { display:none !important; }
+                .sheet { zoom:.8; margin:0; border:0; border-radius:0; box-shadow:none; page-break-after:always; background:#fff !important; }
+                .sheet:last-of-type { page-break-after:auto; }
+                .sheet,.sheet * { color:#111 !important; border-color:#999 !important; }
+                .sheet .blk,.sheet input,.sheet textarea,.sheet select,.sheet .avatar-box { background:#fff !important; }
+                .sheet textarea { background-image:none !important; }
+                .tbl-scroll { overflow:visible; }
+                .weapons-wrap .tbl, #spellTable, .slots { min-width:0; }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="toolbar">
+            <button class="tbtn" onclick="toast('Конструктор в этой версии не реализован')">Конструктор персонажа</button>
+            <button class="tbtn" onclick="editEffects()">Эффекты</button>
+            <button class="tbtn" onclick="openDice()">Кубы</button>
+            <button class="tbtn" onclick="openTasks()">Тасклисты</button>
+            <span class="year">2024</span>
+            <button class="tbtn" onclick="toast('Онлайн-комната доступна только на сайте LSS')">Комната</button>
+            <button class="tbtn" onclick="share()">Поделиться</button>
+            <button class="tbtn" onclick="settings()">Настройки</button>
+            <span id="saveHint">Сохранено</span>
+        </div>
+        <main>
+            <!-- Страница 1 -->
+            <section class="sheet">
+                <div class="sheet-top">
+                    <div class="blk main-info">
+                        <label><input class="inp" data-k="name" autocomplete="off"><span class="lbl">Имя персонажа</span></label>
+                        <div class="row2">
+                            <label><input class="inp" data-k="background" autocomplete="off"><span class="lbl">Предыстория</span></label>
+                            <label><input class="inp" data-k="class" autocomplete="off"><span class="lbl">Класс</span></label>
+                        </div>
+                        <div class="row2">
+                            <label><input class="inp" data-k="race" autocomplete="off"><span class="lbl">Вид</span></label>
+                            <label><input class="inp" data-k="subclass" autocomplete="off"><span class="lbl">Подкласс</span></label>
+                        </div>
+                    </div>
+                    <div class="level-box">
+                        <div class="level-circle">
+                            <input type="number" min="1" max="20" value="1" data-k="level"><span class="lbl">Уровень</span>
+                            <input class="xp" type="number" min="0" value="0" data-k="xp"><span class="lbl">Опыт</span>
+                        </div>
+                    </div>
+                    <div class="ac-shield">
+                        <svg viewBox="0 0 96 114" aria-hidden="true"><path d="M2 2H94V70L48 112L2 70Z"></path></svg>
+                        <span class="lbl shield-label">Класс защиты</span>
+                        <input class="ac" id="acInput" type="number" min="0" value="10" data-k="ac">
+                        <label class="shield-check"><input type="checkbox" data-k="shield" id="shieldCb">Щит</label>
+                    </div>
+                    <div class="blk vitality">
+                        <div>
+                            <div class="vcap">Хиты</div>
+                            <div class="hp-grid">
+                                <label><input class="inp" type="number" min="0" value="10" data-k="hp"><span class="lbl">Тек.</span></label>
+                                <label><input class="inp" type="number" min="0" value="0" data-k="hptemp"><span class="lbl">Врем.</span></label>
+                                <label><input class="inp" type="number" min="0" value="10" data-k="hpmax"><span class="lbl">Макс.</span></label>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="vcap">Кости хитов</div>
+                            <div class="dice">
+                                <input class="inp" type="number" min="0" value="1" data-k="dicenow"><span>/</span><input class="inp" type="number" min="0" value="1" data-k="diemax">
+                            </div>
+                            <div class="dice-hint">Текущие / максимум</div>
+                            <select data-k="die">
+                                <option value="d6">d6</option>
+                                <option value="d8">d8</option>
+                                <option value="d10">d10</option>
+                                <option value="d12">d12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="vcap">Спасброски от смерти</div>
+                            <div class="death-row">
+                                <input class="diamond" type="checkbox" data-k="deathSucc1"><input class="diamond" type="checkbox" data-k="deathSucc2"><input class="diamond" type="checkbox" data-k="deathSucc3"><span class="lbl">Успехи</span>
+                            </div>
+                            <div class="death-row">
+                                <input class="diamond" type="checkbox" data-k="deathFail1"><input class="diamond" type="checkbox" data-k="deathFail2"><input class="diamond" type="checkbox" data-k="deathFail3"><span class="lbl">Провалы</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="logo-strip">Dungeon Master Short</div>
+                <div class="page1-main">
+                    <div class="col">
+                        <div class="abilities-cols">
+                            <div class="ab-col" id="col1">
+                                <div class="blk prof-bonus">
+                                    <span class="lbl">Бонус владения</span><input class="inp" id="profInput" value="+2" data-k="prof">
+                                </div>
+                            </div>
+                            <div class="ab-col" id="col2"></div>
+                        </div>
+                        <div class="blk profs">
+                            <span class="lbl">Владение снаряжением и умения</span>
+                            <div class="prof-grid">
+                                <div>
+                                    <span class="lbl">Доспехи</span>
+                                    <label class="prof-item"><input type="checkbox" data-k="a1">Лёгкие</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="a2">Средние</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="a3">Тяжёлые</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="a4">Щит</label>
+                                </div>
+                                <div>
+                                    <span class="lbl">Оружие</span>
+                                    <label class="prof-item"><input type="checkbox" data-k="w1">Простое</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="w2">Воинское</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="w3">Другое</label>
+                                </div>
+                            </div>
+                            <span class="lbl">Владение инструментами и языками</span>
+                            <textarea data-k="tools" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="mini-grid">
+                            <div class="blk"><span class="lbl">Инициатива</span><input value="+0" data-k="init"></div>
+                            <div class="blk">
+                                <span class="lbl">Скорость</span><input type="number" min="0" value="30" data-k="speed">
+                            </div>
+                            <div class="blk">
+                                <span class="lbl">П. Восприятие</span><input id="passive" type="number" value="10" readonly="" tabindex="-1">
+                            </div>
+                            <div class="blk"><span class="lbl">Состояния</span><input class="small" data-k="conditions"></div>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Оружие и боевые заговоры</span>
+                            <div class="tbl-scroll weapons-wrap" style="margin-top:6px">
+                                <table class="tbl weapons">
+                                    <thead>
+                                        <tr>
+                                            <th>Название</th>
+                                            <th>Бонус / Сложность</th>
+                                            <th>Урон / Вид</th>
+                                            <th>Заметки</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="weapons"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="blk textblock feature-box">
+                            <span class="lbl">Умения и способности</span>
+                            <textarea data-k="feat" spellcheck="false"></textarea>
+                        </div>
+                        <div class="two-col">
+                            <div class="blk textblock">
+                                <span class="lbl">Атаки и заклинания</span>
+                                <textarea data-k="atk" spellcheck="false"></textarea>
+                            </div>
+                            <div class="blk textblock">
+                                <span class="lbl">Черты</span>
+                                <textarea data-k="traits" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Страница 2 -->
+            <section class="sheet page2">
+                <div class="col" id="p2l">
+                    <div class="blk portrait">
+                        <span class="lbl">Портрет</span>
+                        <div class="avatar-box">Загрузите изображение</div>
+                    </div>
+                </div>
+                <div class="col" id="p2r"></div>
+            </section>
+            <!-- Страница 3 -->
+            <section class="sheet">
+                <div class="notes-grid notes3" id="notes3"></div>
+            </section>
+            <!-- Страница 4 -->
+            <section class="sheet page4">
+                <div class="col">
+                    <div class="blk">
+                        <span class="lbl">Заклинательная характеристика</span>
+                        <select class="inp" data-k="spellability" id="spellability">
+                            <option value="">Нет</option>
+                            <option value="str">Сила</option>
+                            <option value="dex">Ловкость</option>
+                            <option value="con">Телосложение</option>
+                            <option value="int">Интеллект</option>
+                            <option value="wis">Мудрость</option>
+                            <option value="cha">Харизма</option>
+                        </select>
+                        <div class="spell-info">
+                            <div>
+                                <div class="v" id="spellMod">—</div>
+                                <span class="lbl">Заклинательный модификатор</span>
+                            </div>
+                            <div>
+                                <div class="v" id="spellDC">—</div>
+                                <span class="lbl">Сложность спасброска</span>
+                            </div>
+                            <div>
+                                <div class="v" id="spellAtk">—</div>
+                                <span class="lbl">Бонус атаки</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="blk">
+                        <span class="lbl">Ячейки заклинаний</span>
+                        <div class="tbl-scroll" style="margin-top:6px">
+                            <table class="tbl slots">
+                                <thead>
+                                    <tr>
+                                        <th>Ур.</th>
+                                        <th>1</th>
+                                        <th>2</th>
+                                        <th>3</th>
+                                        <th>4</th>
+                                        <th>5</th>
+                                        <th>6</th>
+                                        <th>7</th>
+                                        <th>8</th>
+                                        <th>9</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Всего</td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot1"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot2"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot3"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot4"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot5"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot6"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot7"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot8"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot9"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="blk">
+                        <span class="lbl">Заговоры и подготовленные заклинания</span>
+                        <div class="tbl-scroll" style="margin-top:6px">
+                            <table class="tbl" id="spellTable">
+                                <thead>
+                                    <tr>
+                                        <th>Ур.</th>
+                                        <th>Название</th>
+                                        <th>Время</th>
+                                        <th>Дистанция</th>
+                                        <th>К</th>
+                                        <th>Р</th>
+                                        <th>М</th>
+                                        <th>Заметки</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="spells"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="mini-grid">
+                        <div class="blk">
+                            <span class="lbl">Размер</span><select data-k="size">
+                            <option value="tiny">Крошечный</option>
+                            <option value="small">Маленький</option>
+                            <option value="medium" selected="">Средний</option>
+                            <option value="large">Большой</option>
+                            <option value="huge">Огромный</option>
+                            </select>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Грузоподъёмность</span>
+                            <div class="val" id="carry">150 фунт.</div>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Прыжок в.</span>
+                            <div class="val" id="jumpHigh">3 фут.</div>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Прыжок д.</span>
+                            <div class="val" id="jumpLong">10 фут.</div>
+                        </div>
+                    </div>
+                    <div class="blk textblock">
+                        <span class="lbl">Внешность</span>
+                        <textarea data-k="look" style="min-height:85px" spellcheck="false"></textarea>
+                    </div>
+                    <div class="blk textblock">
+                        <span class="lbl">Предыстория и личные качества</span>
+                        <textarea data-k="bg" style="min-height:235px" spellcheck="false"></textarea>
+                        <label class="line-label"><span class="lbl">Мировоззрение</span><input class="inp" data-k="alignment"></label>
+                    </div>
+                    <div class="blk textblock">
+                        <span class="lbl">Снаряжение</span>
+                        <textarea data-k="equip" style="min-height:230px" spellcheck="false"></textarea>
+                        <span class="lbl" style="margin-top:6px">Настройка на магические предметы</span>
+                        <div class="attune-row">
+                            <input type="checkbox" data-k="att1"><input class="inp" data-k="att1name" placeholder="Предмет">
+                        </div>
+                        <div class="attune-row">
+                            <input type="checkbox" data-k="att2"><input class="inp" data-k="att2name" placeholder="Предмет">
+                        </div>
+                        <div class="attune-row">
+                            <input type="checkbox" data-k="att3"><input class="inp" data-k="att3name" placeholder="Предмет">
+                        </div>
+                    </div>
+                    <div class="blk">
+                        <span class="lbl">Монеты</span>
+                        <div class="coins">
+                            <label class="coin"><span class="lbl">ММ</span><input class="inp" type="number" min="0" value="0" data-k="cp"></label>
+                            <label class="coin"><span class="lbl">СМ</span><input class="inp" type="number" min="0" value="0" data-k="sp"></label>
+                            <label class="coin"><span class="lbl">ЗМ</span><input class="inp" type="number" min="0" value="0" data-k="gp"></label>
+                            <label class="coin"><span class="lbl">ЭМ</span><input class="inp" type="number" min="0" value="0" data-k="ep"></label>
+                            <label class="coin"><span class="lbl">ПМ</span><input class="inp" type="number" min="0" value="0" data-k="pp"></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <button class="pdf-btn" onclick="window.print()" title="Скачать PDF">PDF</button>
+        <div class="toast" id="toast"></div>
+        <dialog class="dice-dialog" id="diceDialog">
+            <div class="dice-head">
+                <h2>Кубы</h2>
+                <button class="dice-close" type="button" onclick="closeDice()" aria-label="Закрыть">×</button>
+            </div>
+            <div class="dice-body">
+                <div>
+                    <span class="dice-label">Бросить куб</span>
+                    <div class="dice-buttons">
+                        <button type="button" onclick="rollFromTab(4)">d4</button>
+                        <button type="button" onclick="rollFromTab(6)">d6</button>
+                        <button type="button" onclick="rollFromTab(8)">d8</button>
+                        <button type="button" onclick="rollFromTab(10)">d10</button>
+                        <button type="button" onclick="rollFromTab(12)">d12</button>
+                        <button type="button" onclick="rollFromTab(20)">d20</button>
+                        <button type="button" onclick="rollFromTab(100)">d100</button>
+                    </div>
+                    <div class="dice-last" id="diceLast">—</div>
+                </div>
+                <div>
+                    <span class="dice-label">Записать бросок с реального кубика</span>
+                    <div class="dice-manual">
+                        <label><span class="dice-label">Куб</span><select id="manualDie"><option>d4</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option><option selected>d20</option><option>d100</option></select></label>
+                        <label><span class="dice-label">Результат</span><input id="manualResult" type="number" min="1" max="100" placeholder="1–20"></label>
+                        <label><span class="dice-label">Подпись</span><input id="manualNote" placeholder="Например: Атлетика"></label>
+                        <button class="tbtn" type="button" onclick="saveManualRoll()">Записать</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="dice-log-head">
+                        <span class="dice-label">Журнал бросков</span>
+                        <button class="tbtn" type="button" onclick="clearDiceLog()">Очистить</button>
+                    </div>
+                    <div class="dice-log" id="diceHistory"></div>
+                </div>
+            </div>
+        </dialog>
+        <dialog class="task-dialog" id="taskDialog">
+            <div class="dice-head">
+                <h2>Тасклисты</h2>
+                <button class="dice-close" type="button" onclick="closeTasks()" aria-label="Закрыть">×</button>
+            </div>
+            <div class="task-body">
+                <div class="task-lists">
+                    <div class="task-panel">
+                        <div class="task-title"><h3>Общие задачи</h3><span class="task-count" id="generalTaskCount">0 активно</span></div>
+                        <div class="task-list" id="generalTaskList"></div>
+                        <form class="task-add" onsubmit="addTask(event, 'general')">
+                            <input id="generalTaskInput" placeholder="Новая общая задача" maxlength="200">
+                            <button class="tbtn" type="submit">Добавить</button>
+                        </form>
+                        <button class="task-clear" type="button" onclick="clearDoneTasks('general')">Очистить выполненные</button>
+                    </div>
+                    <div class="task-panel">
+                        <div class="task-title"><h3>Личные задачи</h3><span class="task-count" id="personalTaskCount">0 активно</span></div>
+                        <div class="task-list" id="personalTaskList"></div>
+                        <form class="task-add" onsubmit="addTask(event, 'personal')">
+                            <input id="personalTaskInput" placeholder="Новая личная задача" maxlength="200">
+                            <button class="tbtn" type="submit">Добавить</button>
+                        </form>
+                        <button class="task-clear" type="button" onclick="clearDoneTasks('personal')">Очистить выполненные</button>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+        <script>
+            const KEY = 'lss-student-sheet';
+            const DICE_KEY = 'lss-dice-log';
+            const TASK_KEY = 'lss-task-list';
+            const $ = s => document.querySelector(s);
+            const el = id => document.getElementById(id);
+            const AB = [
+                { id:'str', n:'Сила', col:1, skills:['Атлетика'] },
+                { id:'dex', n:'Ловкость', col:1, skills:['Акробатика','Ловкость рук','Скрытность'] },
+                { id:'con', n:'Телосложение', col:1, skills:[] },
+                { id:'int', n:'Интеллект', col:2, skills:['Анализ','История','Магия','Природа','Религия'] },
+                { id:'wis', n:'Мудрость', col:2, skills:['Восприятие','Выживание','Медицина','Проницательность','Уход за животными'] },
+                { id:'cha', n:'Харизма', col:2, skills:['Выступление','Запугивание','Обман','Убеждение'] }
+            ];
+
+            function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+            function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+            function fmt(n) { return (n >= 0 ? '+' : '') + n; }
+
+            function buildAbilities() {
+                AB.forEach(a => {
+                    let h = `<div class="blk ability"><span class="lbl">${a.n}</span>
+<div class="ab-row"><button class="mod" onclick="roll('${a.id}')">+0</button><input class="inp score" type="number" min="1" max="30" value="10" data-k="ab-${a.id}"></div>
+<div class="ab-labels"><span class="lbl">модификатор</span><span class="lbl">значение</span></div>
+<div class="skill-row save"><input type="checkbox" data-k="save-${a.id}"><span class="b" data-b-save="${a.id}">+0</span><span class="nm">Спасбросок</span></div>`;
+                    a.skills.forEach(s => {
+                        h += `<div class="skill-row"><input type="checkbox" data-k="sk-${a.id}-${s}"><span class="b" data-b-skill="${a.id}-${s}">+0</span><span class="nm">${s}</span></div>`;
+                    });
+                    el('col' + a.col).insertAdjacentHTML('beforeend', h + '</div>');
+                });
+                el('col1').insertAdjacentHTML('beforeend', `
+<div class="blk exh"><span class="lbl" id="exhLabel">Истощение 0/6</span><div class="exh-row">${Array.from({ length: 6 }, (_, i) => `<input type="checkbox" data-k="exh${i}">`).join('')}</div></div>
+<div class="blk exh"><span class="lbl">Героическое вдохновение</span><div class="exh-row"><input type="checkbox" data-k="insp"></div></div>
+<input type="hidden" id="exhApplied" data-k="exhApplied" value="0">`);
+            }
+
+            function buildTables() {
+                el('weapons').innerHTML = Array.from({ length: 3 }, (_, i) => `<tr><td><input data-k="w${i}n"></td><td><input data-k="w${i}b"></td><td><input data-k="w${i}d"></td><td><input data-k="w${i}t"></td></tr>`).join('');
+                el('spells').innerHTML = Array.from({ length: 30 }, (_, i) => `<tr><td><input type="number" min="0" max="9" data-k="s${i}l"></td><td><input data-k="s${i}n"></td><td><input data-k="s${i}t"></td><td><input data-k="s${i}r"></td><td class="check"><input type="checkbox" data-k="s${i}k"></td><td class="check"><input type="checkbox" data-k="s${i}r2"></td><td class="check"><input type="checkbox" data-k="s${i}m"></td><td><input data-k="s${i}note"></td></tr>`).join('');
+            }
+
+            function noteBlock(key, title) {
+                return `<div class="blk textblock"><span class="lbl">${title}</span><textarea data-k="${key}" spellcheck="false"></textarea></div>`;
+            }
+
+            function buildNotes() {
+                el('p2l').insertAdjacentHTML('beforeend', noteBlock('goals', 'Цели и задачи'));
+                el('p2r').innerHTML = [['allies','Союзники и организации'],['extra','Дополнительные способности и умения'],['treasure','Сокровища']].map(x => noteBlock(x[0], x[1])).join('');
+                el('notes3').innerHTML = `<div class="col">${[1,2,3].map(i => noteBlock('n' + i, 'Заметки')).join('')}</div><div class="col">${[4,5,6].map(i => noteBlock('n' + i, 'Заметки')).join('')}</div>`;
+            }
+
+            function skillBonus(box, pb) {
+                return box.checked ? pb * (box.classList.contains('expertise') ? 2 : 1) : 0;
+            }
+
+            function exhaustionLevel() {
+                return document.querySelectorAll('input[type=checkbox][data-k^="exh"]:checked').length;
+            }
+
+            function setExhaustion(level, announce) {
+                const applied = parseInt(el('exhApplied').value) || 0;
+                const delta = level - applied;
+                if (delta) {
+                    const speed = $('[data-k="speed"]');
+                    speed.value = Math.max(0, (parseInt(speed.value) || 0) - 5 * delta);
+                    const init = $('[data-k="init"]');
+                    init.value = fmt((parseInt(init.value) || 0) - 2 * delta);
+                    el('exhApplied').value = String(level);
+                }
+                recalc();
+                save();
+                if (!announce) return;
+                if (level === 6) toast('Истощение 6/6 — персонаж погибает.');
+                else if (level > 0) toast('Истощение ' + level + '/6: −' + (level * 2) + ' к d20-броскам, скорость −' + (level * 5) + ' фут.');
+                else toast('Истощение снято.');
+            }
+
+            function recalc() {
+                const pb = parseInt(el('profInput').value) || 2;
+                const level = exhaustionLevel();
+                const penalty = level * 2;
+                const exhLabel = el('exhLabel');
+                exhLabel.textContent = level === 6 ? 'Истощение 6/6 — смерть' : 'Истощение ' + level + '/6';
+                exhLabel.title = level ? 'Штраф −' + penalty + ' к проверкам, спасброскам и атакам; скорость −' + (level * 5) + ' фут.' + (level === 6 ? ' Персонаж погибает.' : '') : 'Нет истощения';
+                exhLabel.parentElement.classList.toggle('dead', level === 6);
+                AB.forEach(a => {
+                    const score = parseInt($('[data-k="ab-' + a.id + '"]').value) || 10;
+                    const m = Math.floor((score - 10) / 2);
+                    $('[data-k="ab-' + a.id + '"]').closest('.ability').querySelector('.mod').textContent = fmt(m);
+                    $('[data-b-save="' + a.id + '"]').textContent = fmt(m + ($('[data-k="save-' + a.id + '"]').checked ? pb : 0) - penalty);
+                    a.skills.forEach(s => {
+                        const box = $('[data-k="sk-' + a.id + '-' + s + '"]');
+                        $('[data-b-skill="' + a.id + '-' + s + '"]').textContent = fmt(m + skillBonus(box, pb) - penalty);
+                    });
+                });
+                const wisMod = Math.floor(((parseInt($('[data-k="ab-wis"]').value) || 10) - 10) / 2);
+                const perception = $('[data-k="sk-wis-Восприятие"]');
+                el('passive').value = 10 + wisMod + skillBonus(perception, pb) - penalty;
+                const ability = el('spellability').value;
+                if (ability) {
+                    const m = Math.floor(((parseInt($('[data-k="ab-' + ability + '"]').value) || 10) - 10) / 2);
+                    el('spellMod').textContent = fmt(m);
+                    el('spellDC').textContent = 8 + pb + m;
+                    el('spellAtk').textContent = fmt(pb + m - penalty);
+                } else {
+                    el('spellMod').textContent = el('spellDC').textContent = el('spellAtk').textContent = '—';
+                }
+                const strength = parseInt($('[data-k="ab-str"]').value) || 10;
+                const size = { tiny:.5, small:1, medium:1, large:2, huge:4 }[$('[data-k="size"]').value] || 1;
+                el('carry').textContent = Math.floor(strength * 15 * size) + ' фунт.';
+                el('jumpHigh').textContent = Math.max(0, 3 + Math.floor((strength - 10) / 2)) + ' фут.';
+                el('jumpLong').textContent = Math.max(0, strength) + ' фут.';
+            }
+
+            function save() {
+                const data = {};
+                document.querySelectorAll('[data-k]').forEach(e => {
+                    data[e.dataset.k] = e.type === 'checkbox' ? (e.classList.contains('expertise') ? 2 : e.checked) : e.value;
+                });
+                safeSet(KEY, JSON.stringify(data));
+                el('saveHint').textContent = 'Сохранено';
+            }
+
+            function load() {
+                let data = {};
+                try { data = JSON.parse(safeGet(KEY) || '{}'); } catch (e) {}
+                document.querySelectorAll('[data-k]').forEach(e => {
+                    const key = e.dataset.k;
+                    if (!(key in data)) return;
+                    if (e.type === 'checkbox') {
+                        e.checked = !!data[key];
+                        e.classList.toggle('expertise', data[key] === 2);
+                    } else e.value = data[key];
+                });
+                const boxes = [...document.querySelectorAll('input[type=checkbox][data-k^="exh"]')];
+                const level = boxes.filter(b => b.checked).length;
+                boxes.forEach((b, i) => b.checked = i < level);
+                setExhaustion(level, false);
+            }
+
+            let toastTimer;
+            let diceLog = [];
+            let taskData = { general: [], personal: [] };
+            function toast(text) {
+                const t = el('toast');
+                t.textContent = text;
+                t.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+            }
+
+            function roll(id) {
+                const score = parseInt($('[data-k="ab-' + id + '"]').value) || 10;
+                const r = rollDie(20);
+                const m = Math.floor((score - 10) / 2) - exhaustionLevel() * 2;
+                const name = AB.find(a => a.id === id).n;
+                addDiceLog({ sides:20, result:r, mod:m, total:r + m, label:name, kind:'system' });
+                toast('d20: ' + r + ' ' + fmt(m) + ' = ' + (r + m) + ' · ' + name);
+            }
+
+            function rollDie(sides) {
+                if (window.crypto && crypto.getRandomValues) {
+                    const buf = new Uint32Array(1);
+                    const limit = Math.floor(0x100000000 / sides) * sides;
+                    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+                    return buf[0] % sides + 1;
+                }
+                return Math.floor(Math.random() * sides) + 1;
+            }
+
+            function esc(text) {
+                return String(text).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+            }
+
+            function loadDiceLog() {
+                try {
+                    const data = JSON.parse(safeGet(DICE_KEY) || '[]');
+                    return Array.isArray(data) ? data : [];
+                } catch (e) { return []; }
+            }
+
+            function renderDiceLog() {
+                const list = el('diceHistory');
+                if (!diceLog.length) {
+                    list.innerHTML = '<div class="dice-empty">Пока нет бросков.</div>';
+                    return;
+                }
+                list.innerHTML = diceLog.map(r => {
+                    const sign = r.mod > 0 ? ' + ' + r.mod : r.mod < 0 ? ' − ' + Math.abs(r.mod) : '';
+                    const time = new Date(r.time).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+                    return `<div class="dice-entry"><span class="dice-time">${time}</span><span class="dice-kind${r.kind === 'irl' ? ' irl' : ''}">${r.kind === 'irl' ? 'ИРЛ' : 'система'}</span><span>d${Number(r.sides)}${sign} → <b>${Number(r.total)}</b>${r.label ? ' · ' + esc(r.label) : ''}</span></div>`;
+                }).join('');
+            }
+
+            function addDiceLog(entry) {
+                entry.time = Date.now();
+                diceLog.unshift(entry);
+                if (diceLog.length > 100) diceLog.length = 100;
+                safeSet(DICE_KEY, JSON.stringify(diceLog));
+                renderDiceLog();
+            }
+
+            function openDice() {
+                diceLog = loadDiceLog();
+                renderDiceLog();
+                el('diceDialog').showModal();
+            }
+
+            function closeDice() {
+                el('diceDialog').close();
+            }
+
+            function rollFromTab(sides) {
+                const result = rollDie(sides);
+                el('diceLast').innerHTML = 'd' + sides + ' → <b>' + result + '</b>';
+                addDiceLog({ sides:sides, result:result, mod:0, total:result, label:'', kind:'system' });
+            }
+
+            function saveManualRoll() {
+                const sides = parseInt(el('manualDie').value.replace('d', ''), 10);
+                const result = parseInt(el('manualResult').value, 10);
+                if (!(result >= 1 && result <= sides)) {
+                    toast('Результат должен быть от 1 до ' + sides + '.');
+                    return;
+                }
+                addDiceLog({ sides:sides, result:result, mod:0, total:result, label:el('manualNote').value.trim(), kind:'irl' });
+                el('manualResult').value = '';
+                el('manualNote').value = '';
+                el('manualResult').focus();
+            }
+
+            function clearDiceLog() {
+                if (!diceLog.length) return;
+                diceLog = [];
+                safeSet(DICE_KEY, '[]');
+                renderDiceLog();
+            }
+
+            function loadTasks() {
+                try {
+                    const data = JSON.parse(safeGet(TASK_KEY) || '{}');
+                    return { general:Array.isArray(data.general) ? data.general : [], personal:Array.isArray(data.personal) ? data.personal : [] };
+                } catch (e) { return { general:[], personal:[] }; }
+            }
+
+            function saveTasks() {
+                safeSet(TASK_KEY, JSON.stringify(taskData));
+            }
+
+            function renderTasks() {
+                ['general', 'personal'].forEach(kind => {
+                    const items = taskData[kind];
+                    el(kind + 'TaskList').innerHTML = items.length ? items.map(t => `<div class="task-item${t.done ? ' done' : ''}"><label><input type="checkbox"${t.done ? ' checked' : ''} onchange="toggleTask('${kind}','${t.id}')"><span>${esc(t.text)}</span></label><button class="task-del" type="button" onclick="removeTask('${kind}','${t.id}')" title="Удалить">×</button></div>`).join('') : '<div class="task-empty">Пока пусто</div>';
+                    el(kind + 'TaskCount').textContent = items.filter(t => !t.done).length + ' активно';
+                });
+            }
+
+            function openTasks() {
+                taskData = loadTasks();
+                renderTasks();
+                el('taskDialog').showModal();
+            }
+
+            function closeTasks() {
+                el('taskDialog').close();
+            }
+
+            function addTask(event, kind) {
+                event.preventDefault();
+                const input = el(kind + 'TaskInput');
+                const text = input.value.trim();
+                if (!text) return;
+                taskData[kind].push({ id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:text, done:false });
+                input.value = '';
+                saveTasks();
+                renderTasks();
+                input.focus();
+            }
+
+            function toggleTask(kind, id) {
+                const item = taskData[kind].find(t => t.id === id);
+                if (!item) return;
+                item.done = !item.done;
+                saveTasks();
+                renderTasks();
+            }
+
+            function removeTask(kind, id) {
+                taskData[kind] = taskData[kind].filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+
+            function clearDoneTasks(kind) {
+                taskData[kind] = taskData[kind].filter(t => !t.done);
+                saveTasks();
+                renderTasks();
+            }
+
+            function editEffects() {
+                const value = prompt('Состояния через запятую:', $('[data-k="conditions"]').value);
+                if (value !== null) { $('[data-k="conditions"]').value = value.trim(); save(); }
+            }
+
+            function share() {
+                navigator.clipboard?.writeText(location.href).then(() => toast('Ссылка скопирована')).catch(() => prompt('Скопируйте ссылку:', location.href));
+            }
+
+            function settings() {
+                if (confirm('Очистить лист и удалить сохранённые данные?')) {
+                    safeSet(KEY, '{}');
+                    location.reload();
+                }
+            }
+
+            document.addEventListener('input', () => { recalc(); save(); });
+            document.addEventListener('change', () => { recalc(); save(); });
+            document.addEventListener('click', e => {
+                const box = e.target.closest('input[type=checkbox][data-k^="sk-"]');
+                if (!box) return;
+                if (box.classList.contains('expertise')) {
+                    if (!box.checked) box.classList.remove('expertise');
+                } else if (!box.checked) {
+                    e.preventDefault();
+                    box.checked = true;
+                    box.classList.add('expertise');
+                }
+                recalc();
+                save();
+            });
+            document.addEventListener('click', e => {
+                const box = e.target.closest('input[type=checkbox][data-k^="exh"]');
+                if (!box) return;
+                const boxes = [...document.querySelectorAll('input[type=checkbox][data-k^="exh"]')];
+                const level = boxes.indexOf(box) + (box.checked ? 1 : 0);
+                boxes.forEach((b, i) => b.checked = i < level);
+                setExhaustion(level, true);
+            });
+            el('shieldCb').addEventListener('change', () => {
+                const ac = el('acInput');
+                ac.value = Math.max(0, (parseInt(ac.value) || 0) + (el('shieldCb').checked ? 2 : -2));
+                save();
+            });
+            el('diceDialog').addEventListener('click', e => {
+                if (e.target === el('diceDialog')) closeDice();
+            });
+            el('taskDialog').addEventListener('click', e => {
+                if (e.target === el('taskDialog')) closeTasks();
+            });
+
+            buildAbilities();
+            buildTables();
+            buildNotes();
+            load();
+            diceLog = loadDiceLog();
+            renderDiceLog();
+            taskData = loadTasks();
+            renderTasks();
+        </script>
+    </body>
+</html>
