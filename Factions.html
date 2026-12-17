@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#181818">
+<title>Фракции</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Factions.css">
+</head>
+<body>
+
+<div class="toolbar">
+    <span class="title">Фракции</span>
+    <button class="tbtn" onclick="window.location.href='Site.html'">Назад</button>
+    <button class="tbtn" onclick="exportData()">Экспорт</button>
+    <button class="tbtn" onclick="importData()">Импорт</button>
+    <button class="tbtn" onclick="clearAll()">Очистить всё</button>
+    <span id="saveHint">Сохранено</span>
+</div>
+
+<div class="factions-wrap">
+
+    <aside class="factions-list">
+        <div class="blk">
+            <span class="lbl">Фракции</span>
+            <div class="faction-items" id="factionItems"></div>
+            <form class="faction-add" onsubmit="addFaction(event)">
+                <input id="newFactionInput" placeholder="Новая фракция" maxlength="60">
+                <button class="tbtn primary" type="submit">+</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="factions-main">
+
+        <div class="blk npc-info">
+            <span class="lbl">Имя НПС выбранного</span>
+            <div class="npc-name-row">
+                <input class="inp" id="npcName" placeholder="Имя НПС" oninput="updateNpc(); save();">
+            </div>
+            <textarea id="npcInfo" placeholder="Вся инфа о персонаже: внешность, характер, цели, связи, заметки…" oninput="updateNpc(); save();"></textarea>
+            <div class="npc-divider"><span>Вся инфа</span></div>
+        </div>
+
+        <div class="blk npc-list">
+            <span class="lbl">Перечень НПС</span>
+            <form class="npc-list-head" onsubmit="addNpc(event)">
+                <input id="newNpcName" placeholder="Имя НПС" maxlength="60">
+                <input id="newNpcRole" placeholder="Роль / должность" maxlength="60">
+                <button class="tbtn primary" type="submit">Добавить</button>
+            </form>
+            <div class="npc-rows" id="npcRows"></div>
+        </div>
+
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'factions-data';
+let data = { factions:[], current:null };
+
+const $ = s => document.querySelector(s);
+const el = id => document.getElementById(id);
+
+function safeGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
+function safeSet(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+
+function toast(t){
+    const x = el('toast');
+    x.textContent = t;
+    x.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>x.classList.remove('show'),1800);
+}
+
+function save(){
+    safeSet(KEY, JSON.stringify(data));
+    el('saveHint').textContent = 'Сохранено';
+}
+
+function seed(){
+    return {
+        current:'f-steel',
+        factions:[
+            {
+                id:'f-steel', name:'Империя Стальных врат', selected:'n-alik',
+                npcs:[
+                    { id:'n-alik', name:'Алик', role:'Солдат', info:'Ветеран пограничных стычек у Стальных врат. Носит потёртый кирасирский нагрудник и говорит коротко, по-уставному. Верен присяге, но тайно помогает беженцам из сожжённых деревень. Знает расписание караулов и слабые места восточной стены.' },
+                    { id:'n-alen', name:'Ален', role:'Воин', info:'Молодой рекрут, недавно переведён в столичную роту. Идеалист, верит в честь империи. Ищет наставника и легко поддаётся влиянию старших по званию. Может стать как союзником, так и невольным доносчиком.' }
+                ]
+            },
+            {
+                id:'f-circle', name:'Круг Тихого Пламени', selected:'n-mira',
+                npcs:[
+                    { id:'n-mira', name:'Мира', role:'Хранительница', info:'Жрица скрытого круга, что хранит уголь первого пламени. Говорит намёками и проверяет собеседников загадками. Готова делиться знаниями о древних ритуалах, если персонаж докажет, что не служит империи.' }
+                ]
+            }
+        ]
+    };
+}
+
+function load(){
+    const raw = safeGet(KEY);
+    if (raw === null){
+        data = seed();
+        safeSet(KEY, JSON.stringify(data));
+    } else {
+        try { data = JSON.parse(raw); } catch(e){ data = seed(); }
+    }
+    if (!data || !Array.isArray(data.factions)) data = seed();
+    renderFactions();
+    renderNpcs();
+}
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function currentFaction(){
+    if (!data.current) return null;
+    return data.factions.find(f => f.id === data.current) || null;
+}
+
+function renderFactions(){
+    const box = el('factionItems');
+    if (!data.factions.length){
+        box.innerHTML = '<div class="faction-empty">Нет фракций</div>';
+        return;
+    }
+    box.innerHTML = data.factions.map(f => `
+        <div class="faction-item${f.id===data.current?' active':''}" onclick="selectFaction('${f.id}')">
+            <span class="name">${esc(f.name)}</span>
+            <button class="del" type="button" onclick="event.stopPropagation();delFaction('${f.id}')" title="Удалить">×</button>
+        </div>
+    `).join('');
+}
+
+function addFaction(e){
+    e.preventDefault();
+    const inp = el('newFactionInput');
+    const name = inp.value.trim();
+    if (!name) return;
+    const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    data.factions.push({ id, name, npcs:[] });
+    data.current = id;
+    inp.value = '';
+    renderFactions();
+    renderNpcs();
+    save();
+}
+
+function delFaction(id){
+    if (!confirm('Удалить фракцию и всех её НПС?')) return;
+    data.factions = data.factions.filter(f => f.id !== id);
+    if (data.current === id) data.current = data.factions[0]?.id || null;
+    renderFactions();
+    renderNpcs();
+    save();
+}
+
+function selectFaction(id){
+    data.current = id;
+    renderFactions();
+    renderNpcs();
+    save();
+}
+
+function renderNpcs(){
+    const f = currentFaction();
+    const box = el('npcRows');
+    const nameInp = el('npcName');
+    const infoArea = el('npcInfo');
+
+    if (!f){
+        box.innerHTML = '<div class="npc-empty">Выберите или создайте фракцию</div>';
+        nameInp.value = '';
+        infoArea.value = '';
+        return;
+    }
+
+    if (!f.npcs.length){
+        box.innerHTML = '<div class="npc-empty">Нет НПС в этой фракции</div>';
+    } else {
+        box.innerHTML = f.npcs.map(n => `
+            <div class="npc-row${n.id===f.selected?' active':''}" onclick="selectNpc('${n.id}')">
+                <span class="name">${esc(n.name) || 'Без имени'}</span>
+                ${n.role ? `<span class="role">· ${esc(n.role)}</span>` : ''}
+                <button class="del" type="button" onclick="event.stopPropagation();delNpc('${n.id}')" title="Удалить">×</button>
+            </div>
+        `).join('');
+    }
+
+    const sel = f.npcs.find(n => n.id === f.selected);
+    nameInp.value = sel ? sel.name : '';
+    infoArea.value = sel ? (sel.info||'') : '';
+}
+
+function addNpc(e){
+    e.preventDefault();
+    const f = currentFaction();
+    if (!f){ toast('Сначала создайте фракцию'); return; }
+    const name = el('newNpcName').value.trim();
+    const role = el('newNpcRole').value.trim();
+    if (!name) return;
+    const id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    f.npcs.push({ id, name, role, info:'' });
+    f.selected = id;
+    el('newNpcName').value = '';
+    el('newNpcRole').value = '';
+    renderNpcs();
+    save();
+}
+
+function delNpc(id){
+    const f = currentFaction();
+    if (!f) return;
+    f.npcs = f.npcs.filter(n => n.id !== id);
+    if (f.selected === id) f.selected = f.npcs[0]?.id || null;
+    renderNpcs();
+    save();
+}
+
+function selectNpc(id){
+    const f = currentFaction();
+    if (!f) return;
+    f.selected = id;
+    renderNpcs();
+    save();
+}
+
+function updateNpc(){
+    const f = currentFaction();
+    if (!f) return;
+    const sel = f.npcs.find(n => n.id === f.selected);
+    if (!sel) return;
+    sel.name = el('npcName').value;
+    sel.info = el('npcInfo').value;
+    const rows = el('npcRows').querySelectorAll('.npc-row');
+    rows.forEach(r => {
+        if (r.classList.contains('active')){
+            r.querySelector('.name').textContent = sel.name || 'Без имени';
+        }
+    });
+}
+
+function exportData(){
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'factions.json';
+    a.click();
+    toast('Экспортировано');
+}
+
+function importData(){
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json';
+    inp.onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = ev => {
+            try {
+                const obj = JSON.parse(ev.target.result);
+                if (obj && Array.isArray(obj.factions)){
+                    data = obj;
+                    renderFactions(); renderNpcs(); save();
+                    toast('Импортировано');
+                } else throw 0;
+            } catch { toast('Неверный файл'); }
+        };
+        r.readAsText(file);
+    };
+    inp.click();
+}
+
+function clearAll(){
+    if (!confirm('Удалить все фракции и НПС?')) return;
+    data = {factions:[],current:null};
+    renderFactions(); renderNpcs(); save();
+    toast('Очищено');
+}
+
+load();
+</script>
+</body>
+</html>

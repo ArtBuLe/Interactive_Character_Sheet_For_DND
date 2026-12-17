@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Лавка</title>
+<link rel="stylesheet" href="Lavochki.css">
+</head>
+<body>
+
+<div class="top-bar">
+    <button class="tbtn" onclick="window.location.href='Site.html'">Назад</button>
+  <div class="title">Лавка торговца</div>
+  <div class="player-stats">
+    <div class="stat-box">
+      <div class="label">Платина</div>
+      <div class="value" id="platinum">5</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Золото</div>
+      <div class="value" id="gold">150</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Серебро</div>
+      <div class="value" id="silver">50</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Медь</div>
+      <div class="value" id="copper">200</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="shops-panel">
+    <div class="panel-title">Список лавок</div>
+    <ul class="shop-list" id="shopList"></ul>
+  </div>
+
+  <div class="shop-content">
+    <div class="shop-header">
+      <h2 id="shopName">Название лавки</h2>
+      <div class="shop-desc" id="shopDesc">Описание лавки</div>
+    </div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+</div>
+
+<div class="inventory-panel">
+  <div class="inv-title">Снаряжение</div>
+  <div class="inv-items" id="invItems">
+    <div class="inv-item" style="border-style:dashed;">Пусто</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalName">Название предмета</h3>
+    <div class="modal-desc" id="modalDesc">Описание предмета</div>
+    <div class="info-row"><span class="lbl">Редкость</span><span class="val" id="modalRarity">Обычный</span></div>
+    <div class="info-row"><span class="lbl">Цена за шт.</span><span class="val" id="modalPrice">10 зол.</span></div>
+    <div class="info-row"><span class="lbl">В наличии</span><span class="val" id="modalStock">∞</span></div>
+    <div class="quantity-control">
+      <button onclick="changeQty(-1)">−</button>
+      <div class="qty" id="qty">1</div>
+      <button onclick="changeQty(1)">+</button>
+    </div>
+    <div class="total-cost">Итого: <span id="totalCost">10</span></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn-buy" id="btnBuy" onclick="buyItem()">Купить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const shops = [
+  {
+    id: 'weapons',
+    name: 'Кузница Громового Молота',
+    desc: 'Оружие и доспехи от лучших мастеров',
+    items: [
+      { id: 'sword', name: 'Железный меч', desc: 'Надёжный клинок для начинающего воина', price: 25, rarity: 'common' },
+      { id: 'axe', name: 'Боевой топор', desc: 'Тяжёлое оружие с высоким уроном', price: 40, rarity: 'uncommon' },
+      { id: 'bow', name: 'Лук охотника', desc: 'Точный и лёгкий лук', price: 30, rarity: 'common' },
+      { id: 'staff', name: 'Посох мудреца', desc: 'Усиливает магические заклинания', price: 75, rarity: 'rare' },
+      { id: 'shield', name: 'Стальной щит', desc: 'Хорошая защита от ударов', price: 35, rarity: 'uncommon' },
+    ]
+  },
+  {
+    id: 'potions',
+    name: 'Лавка зелий "Алхимик"',
+    desc: 'Зелья, эликсиры и магические смеси',
+    items: [
+      { id: 'hp_potion', name: 'Зелье лечения', desc: 'Восстанавливает 2d4+2 HP', price: 15, rarity: 'common' },
+      { id: 'mana_potion', name: 'Зелье маны', desc: 'Восстанавливает 2d4 MP', price: 20, rarity: 'common' },
+      { id: 'invisibility', name: 'Зелье невидимости', desc: '1 час невидимости', price: 120, rarity: 'rare' },
+      { id: 'strength', name: 'Эликсир силы', desc: '+4 к силе на 1 час', price: 80, rarity: 'uncommon' },
+    ]
+  },
+  {
+    id: 'general',
+    name: 'Общая лавка "У дороги"',
+    desc: 'Разные товары для путешественников',
+    items: [
+      { id: 'rope', name: 'Верёвка (15м)', desc: 'Прочная пеньковая верёвка', price: 2, rarity: 'common' },
+      { id: 'torch', name: 'Факел', desc: 'Горит 1 час', price: 1, rarity: 'common' },
+      { id: 'rations', name: 'Рацион (1 день)', desc: 'Сушёное мясо и хлеб', price: 3, rarity: 'common' },
+      { id: 'bedroll', name: 'Спальный мешок', desc: 'Тёплый и компактный', price: 8, rarity: 'common' },
+      { id: 'map', name: 'Карта местности', desc: 'Подробная карта региона', price: 10, rarity: 'uncommon' },
+      { id: 'gem', name: 'Драгоценный камень', desc: 'Редкий рубин', price: 200, rarity: 'epic' },
+      { id: 'lantern', name: 'Фонарь', desc: 'Освещает 9 метров вокруг', price: 10, rarity: 'common' },
+      { id: 'oil', name: 'Масло (фляга)', desc: 'Горит 6 часов в фонаре', price: 2, rarity: 'common' },
+      { id: 'chalk', name: 'Мел (10 шт.)', desc: 'Для пометок и знаков', price: 1, rarity: 'common' },
+      { id: 'mirror', name: 'Стальное зеркало', desc: 'Маленькое, но прочное', price: 5, rarity: 'common' },
+      { id: 'whetstone', name: 'Точильный камень', desc: 'Затачивает лезвия', price: 2, rarity: 'common' },
+      { id: 'crowbar', name: 'Лом', desc: 'Открывает заклинившие двери', price: 5, rarity: 'common' },
+      { id: 'hammer', name: 'Молоток', desc: 'Для гвоздей и ремонта', price: 3, rarity: 'common' },
+      { id: 'pitons', name: 'Крючья (10 шт.)', desc: 'Для лазания по скалам', price: 5, rarity: 'common' },
+      { id: 'tinderbox', name: 'Огниво', desc: 'Кремень и трут', price: 1, rarity: 'common' },
+    ]
+  }
+];
+
+let platinum = 5;
+let gold = 150;
+let silver = 50;
+let copper = 200;
+let inventory = {};
+let currentShop = shops[0];
+let currentItem = null;
+let qty = 1;
+
+function updateStats() {
+  document.getElementById('platinum').textContent = platinum;
+  document.getElementById('gold').textContent = gold;
+  document.getElementById('silver').textContent = silver;
+  document.getElementById('copper').textContent = copper;
+}
+
+function renderShops() {
+  const list = document.getElementById('shopList');
+  list.innerHTML = '';
+  shops.forEach(s => {
+    const li = document.createElement('li');
+    li.className = s.id === currentShop.id ? 'active' : '';
+    li.innerHTML = `<div class="shop-name">${s.name}</div>`;
+    li.onclick = () => { currentShop = s; renderShops(); renderItems(); };
+    list.appendChild(li);
+  });
+}
+
+function renderItems() {
+  document.getElementById('shopName').textContent = currentShop.name;
+  document.getElementById('shopDesc').textContent = currentShop.desc;
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = '';
+  currentShop.items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-name">${item.name}</div>
+      <div class="item-desc">${item.desc}</div>
+      <div class="item-footer">
+        <div class="item-price">${item.price}</div>
+        <div class="item-rarity">${rarityName(item.rarity)}</div>
+      </div>`;
+    card.onclick = () => openModal(item);
+    grid.appendChild(card);
+  });
+}
+
+function rarityName(r) {
+  return { common: 'Обычный', uncommon: 'Необычный', rare: 'Редкий', epic: 'Эпический' }[r];
+}
+
+function openModal(item) {
+  currentItem = item;
+  qty = 1;
+  document.getElementById('modalName').textContent = item.name;
+  document.getElementById('modalDesc').textContent = item.desc;
+  document.getElementById('modalRarity').textContent = rarityName(item.rarity);
+  document.getElementById('modalPrice').textContent = item.price + ' зол.';
+  updateQty();
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function changeQty(d) {
+  qty = Math.max(1, Math.min(99, qty + d));
+  updateQty();
+}
+
+function updateQty() {
+  document.getElementById('qty').textContent = qty;
+  document.getElementById('totalCost').textContent = currentItem.price * qty;
+  document.getElementById('btnBuy').disabled = currentItem.price * qty > gold;
+}
+
+function buyItem() {
+  const cost = currentItem.price * qty;
+  if (cost > gold) {
+    showToast('Недостаточно золота!', true);
+    return;
+  }
+  gold -= cost;
+  inventory[currentItem.id] = (inventory[currentItem.id] || 0) + qty;
+  updateStats();
+  renderInventory();
+  closeModal();
+  showToast(`Куплено: ${currentItem.name} x ${qty} за ${cost} зол.`);
+}
+
+function renderInventory() {
+  const el = document.getElementById('invItems');
+  const keys = Object.keys(inventory);
+  if (keys.length === 0) {
+    el.innerHTML = '<div class="inv-item" style="border-style:dashed;">Пусто</div>';
+    return;
+  }
+  el.innerHTML = '';
+  keys.forEach(k => {
+    const item = findItem(k);
+    if (!item) return;
+    const div = document.createElement('div');
+    div.className = 'inv-item';
+    div.innerHTML = `${item.name} <span class="inv-count">x${inventory[k]}</span>`;
+    el.appendChild(div);
+  });
+}
+
+function findItem(id) {
+  for (const s of shops) {
+    const it = s.items.find(i => i.id === id);
+    if (it) return it;
+  }
+  return null;
+}
+
+function showToast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+updateStats();
+renderShops();
+renderItems();
+renderInventory();
+</script>
+</body>
+</html>
