@@ -120,6 +120,18 @@
             .col > .textblock textarea { flex:1 1 auto; min-height:50px; }
             .feature-box { flex:1 1 auto; min-height:220px; }
 
+            /* заражение пустотой */
+            .void-block { margin-top:10px; padding:8px 10px 10px; }
+            .void-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px; }
+            .void-head .lbl { font-size:9px; }
+            .void-pct { font-size:12px; font-weight:700; }
+            .void-slider { -webkit-appearance:none; appearance:none; display:block; width:100%; height:16px; border-radius:8px; outline:none; cursor:pointer; }
+            .void-slider::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:24px; border:1px solid #000; border-radius:3px; background:#d9d9dc; }
+            .void-slider::-moz-range-thumb { width:12px; height:24px; border:1px solid #000; border-radius:3px; background:#d9d9dc; }
+            .void-loc { display:block; margin-top:8px; }
+            .void-loc .lbl { margin-bottom:2px; }
+            .void-loc textarea { min-height:84px; padding:6px 7px; line-height:17px; resize:vertical; }
+
             /* таблицы */
             .tbl { width:100%; border-collapse:collapse; table-layout:fixed; }
             .tbl th { padding:3px 4px; border-bottom:1px solid var(--line); color:var(--muted); font-size:7.5px; font-weight:600; line-height:1.08; text-align:left; }
@@ -292,6 +304,15 @@
                 .exh > .lbl { font-size:10px; }
                 .prof-bonus .inp { font-size:20px; padding:6px 0; }
 
+                /* заражение пустотой */
+                .void-head .lbl { font-size:11px; }
+                .void-pct { font-size:14px; }
+                .void-slider { height:22px; }
+                .void-slider::-webkit-slider-thumb { width:18px; height:32px; }
+                .void-slider::-moz-range-thumb { width:18px; height:32px; }
+                .void-loc .lbl { font-size:11px; }
+                .void-loc textarea { min-height:120px; padding:8px; line-height:20px; }
+
                 /* мини-сетка и таблицы */
                 .mini-grid .lbl { font-size:10px; }
                 .mini-grid input { height:40px; }
@@ -347,6 +368,8 @@
                 .sheet,.sheet * { color:#111 !important; border-color:#999 !important; }
                 .sheet .blk,.sheet input,.sheet textarea,.sheet select,.sheet .avatar-box { background:#fff !important; }
                 .sheet textarea { background-image:none !important; }
+                .void-loc textarea { height:84px; min-height:84px; padding:6px 7px; line-height:17px; resize:none; }
+                .void-slider { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
                 .tbl-scroll { overflow:visible; }
                 .weapons-wrap .tbl, #spellTable, .slots { min-width:0; }
             }
@@ -498,6 +521,17 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <div class="blk void-block">
+                    <div class="void-head">
+                        <span class="lbl">Заражение Пустотой</span>
+                        <span class="void-pct" id="voidPct">0%</span>
+                    </div>
+                    <input class="void-slider" type="range" min="0" max="100" step="1" value="0" data-k="void" id="voidRange">
+                    <label class="void-loc">
+                        <span class="lbl">Как выглядит заражение</span>
+                        <textarea class="inp" data-k="voidLoc" rows="4" spellcheck="false" placeholder="Опишите, как оно выглядит на персонаже: пятна, прожилки, свечение…"></textarea>
+                    </label>
                 </div>
             </section>
             <!-- Страница 2 -->
@@ -1041,6 +1075,15 @@
                 }
             }
 
+            function updateVoid() {
+                const v = Math.max(0, Math.min(100, parseInt(el('voidRange').value) || 0));
+                const shade = Math.round(255 * (1 - v / 100));
+                const c = `rgb(${shade},${shade},${shade})`;
+                el('voidRange').style.background = `linear-gradient(90deg,${c} ${v}%,var(--field) ${v}%)`;
+                el('voidPct').textContent = v + '%';
+            }
+            el('voidRange').addEventListener('input', updateVoid);
+
             document.addEventListener('input', () => { recalc(); save(); });
             document.addEventListener('change', () => { recalc(); save(); });
             document.addEventListener('click', e => {
@@ -1080,6 +1123,7 @@
             buildTables();
             buildNotes();
             load();
+            updateVoid();
             diceLog = loadDiceLog();
             renderDiceLog();
             taskData = loadTasks();
