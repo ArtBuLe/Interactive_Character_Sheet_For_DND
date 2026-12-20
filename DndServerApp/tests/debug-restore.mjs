@@ -1,0 +1,12 @@
+﻿import { demoClient } from './lib/api.mjs';
+const R='demo-campaign';
+const m=await demoClient('master');
+const r=await m.client.getState(R); const st=r.data.state;
+const k5=st.combat.tokens.find(t=>t.id==='k5'); k5.x=9; k5.y=6; k5.moveUsed=0; k5.act={a:false,b:false,r:false};
+const put=await m.client.putState(R,st,r.data.version); console.log('restore k5:', put.status, put.data?.version);
+const s=(await m.client.getState(R)).data.state;
+console.log('k5 now', s.combat.tokens.find(t=>t.id==='k5').x, s.combat.tokens.find(t=>t.id==='k5').y, 'turn', s.combat.turnIndex, s.combat.order[s.combat.turnIndex]);
+console.log('quests', s.quests.map(q=>`${q.id}:${q.title}:issued=${q.issued}:hidden=${q.secretHidden}`).join(' | '));
+console.log('factions', s.factions.map(f=>`${f.id}:known=${f.known}:vis=${(f.visibleTo||[]).join(',')}`).join(' | '));
+console.log('shops t3', JSON.stringify(s.shops.find(x=>x.id==='t3').items.map(i=>[i.id,i.avail,i.total])));
+console.log('progress', JSON.stringify(s.progress), 'void c3', JSON.stringify(s.void.ent.c3));

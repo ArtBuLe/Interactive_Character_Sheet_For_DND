@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#181818">
+        <title>Лист персонажа D&amp;D 2024</title>
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="Site.css">
+    </head>
+    <body class="site-page">
+        <div class="toolbar">
+            <button class="tbtn" onclick="openDice()">Кубы</button>
+            <button class="tbtn" onclick="window.location.href='Quests.html'">Тасклисты</button>
+            <button class="tbtn" onclick="window.location.href='Lavochki.html'">Лавки</button>
+            <button class="tbtn" onclick="window.location.href='Factions.html'">Фракции</button>
+            <button class="tbtn" onclick="window.location.href='Страница Боя (Battle Page).html'">Бой</button>
+            <span class="year">2024</span>
+            <button class="tbtn" onclick="openRoomCharacters()">Комната</button>
+            <button class="tbtn" onclick="share()">Поделиться</button>
+            <button class="tbtn" onclick="settings()">Настройки</button>
+            <span id="saveHint">Сохранено</span>
+        </div>
+        <main>
+            <!-- Страница 1 -->
+            <section class="sheet">
+                <div class="sheet-top">
+                    <div class="blk main-info">
+                        <label><input class="inp" data-k="name" autocomplete="off"><span class="lbl">Имя персонажа</span></label>
+                        <div class="row2">
+                            <label><input class="inp" data-k="background" autocomplete="off"><span class="lbl">Предыстория</span></label>
+                            <label><input class="inp" data-k="class" autocomplete="off"><span class="lbl">Класс</span></label>
+                        </div>
+                        <div class="row2">
+                            <label><input class="inp" data-k="race" autocomplete="off"><span class="lbl">Вид</span></label>
+                            <label><input class="inp" data-k="subclass" autocomplete="off"><span class="lbl">Подкласс</span></label>
+                        </div>
+                    </div>
+                    <div class="level-box">
+                        <div class="level-circle">
+                            <input type="number" min="1" max="20" value="1" data-k="level"><span class="lbl">Уровень</span>
+                            <input class="xp" type="number" min="0" value="0" data-k="xp"><span class="lbl">Опыт</span>
+                        </div>
+                    </div>
+                    <div class="ac-shield">
+                        <svg viewBox="0 0 96 114" aria-hidden="true"><path d="M2 2H94V70L48 112L2 70Z"></path></svg>
+                        <span class="lbl shield-label">Класс защиты</span>
+                        <input class="ac" id="acInput" type="number" min="0" value="10" data-k="ac">
+                        <label class="shield-check"><input type="checkbox" data-k="shield" id="shieldCb">Щит</label>
+                    </div>
+                    <div class="blk vitality">
+                        <div>
+                            <div class="vcap">Хиты</div>
+                            <div class="hp-grid">
+                                <label><input class="inp" type="number" min="0" value="10" data-k="hp"><span class="lbl">Тек.</span></label>
+                                <label><input class="inp" type="number" min="0" value="0" data-k="hptemp"><span class="lbl">Врем.</span></label>
+                                <label><input class="inp" type="number" min="0" value="10" data-k="hpmax"><span class="lbl">Макс.</span></label>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="vcap">Кости хитов</div>
+                            <div class="dice">
+                                <input class="inp" type="number" min="0" value="1" data-k="dicenow"><span>/</span><input class="inp" type="number" min="0" value="1" data-k="diemax">
+                            </div>
+                            <div class="dice-hint">Текущие / максимум</div>
+                            <select data-k="die">
+                                <option value="d6">d6</option>
+                                <option value="d8">d8</option>
+                                <option value="d10">d10</option>
+                                <option value="d12">d12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="vcap">Спасброски от смерти</div>
+                            <div class="death-row">
+                                <input class="diamond" type="checkbox" data-k="deathSucc1"><input class="diamond" type="checkbox" data-k="deathSucc2"><input class="diamond" type="checkbox" data-k="deathSucc3"><span class="lbl">Успехи</span>
+                            </div>
+                            <div class="death-row">
+                                <input class="diamond" type="checkbox" data-k="deathFail1"><input class="diamond" type="checkbox" data-k="deathFail2"><input class="diamond" type="checkbox" data-k="deathFail3"><span class="lbl">Провалы</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="logo-strip">Dungeon Master Short</div>
+                <div class="page1-main">
+                    <div class="col">
+                        <div class="abilities-cols">
+                            <div class="ab-col" id="col1">
+                                <div class="blk prof-bonus">
+                                    <span class="lbl">Бонус владения</span><input class="inp" id="profInput" value="+2" data-k="prof">
+                                </div>
+                            </div>
+                            <div class="ab-col" id="col2"></div>
+                        </div>
+                        <div class="blk profs">
+                            <span class="lbl">Владение снаряжением и умения</span>
+                            <div class="prof-grid">
+                                <div>
+                                    <span class="lbl">Доспехи</span>
+                                    <label class="prof-item"><input type="checkbox" data-k="a1">Лёгкие</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="a2">Средние</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="a3">Тяжёлые</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="a4">Щит</label>
+                                </div>
+                                <div>
+                                    <span class="lbl">Оружие</span>
+                                    <label class="prof-item"><input type="checkbox" data-k="w1">Простое</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="w2">Воинское</label>
+                                    <label class="prof-item"><input type="checkbox" data-k="w3">Другое</label>
+                                </div>
+                            </div>
+                            <span class="lbl">Владение инструментами и языками</span>
+                            <textarea data-k="tools" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="mini-grid">
+                            <div class="blk"><span class="lbl">Инициатива</span><input value="+0" data-k="init"></div>
+                            <div class="blk">
+                                <span class="lbl">Скорость</span><input type="number" min="0" value="30" data-k="speed">
+                            </div>
+                            <div class="blk">
+                                <span class="lbl">П. Восприятие</span><input id="passive" type="number" value="10" readonly="" tabindex="-1">
+                            </div>
+                            <div class="blk"><span class="lbl">Состояния</span><input class="small" data-k="conditions"></div>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Оружие и боевые заговоры</span>
+                            <div class="tbl-scroll weapons-wrap" style="margin-top:6px">
+                                <table class="tbl weapons">
+                                    <thead>
+                                        <tr>
+                                            <th>Название</th>
+                                            <th>Бонус / Сложность</th>
+                                            <th>Урон / Вид</th>
+                                            <th>Заметки</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="weapons"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="blk textblock feature-box">
+                            <span class="lbl">Умения и способности</span>
+                            <textarea data-k="feat" spellcheck="false"></textarea>
+                        </div>
+                        <div class="two-col">
+                            <div class="blk textblock">
+                                <span class="lbl">Атаки и заклинания</span>
+                                <textarea data-k="atk" spellcheck="false"></textarea>
+                            </div>
+                            <div class="blk textblock">
+                                <span class="lbl">Черты</span>
+                                <textarea data-k="traits" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="blk void-block">
+                    <div class="void-head">
+                        <span class="lbl">Заражение Пустотой</span>
+                        <span class="void-pct" id="voidPct">0%</span>
+                    </div>
+                    <input class="void-slider" type="range" min="0" max="100" step="1" value="0" data-k="void" id="voidRange">
+                    <label class="void-loc">
+                        <span class="lbl">Как выглядит заражение</span>
+                        <textarea class="inp" data-k="voidLoc" rows="4" spellcheck="false" placeholder="Опишите, как оно выглядит на персонаже: пятна, прожилки, свечение…"></textarea>
+                    </label>
+                </div>
+            </section>
+            <!-- Страница 2 -->
+            <section class="sheet page2">
+                <div class="col" id="p2l">
+                    <div class="blk portrait">
+                        <div class="portrait-head">
+                            <span class="lbl">Портрет</span>
+                            <button class="portrait-remove" id="portraitRemove" type="button" onclick="removePortrait()" hidden>Убрать</button>
+                        </div>
+                        <button class="avatar-box" id="portraitBox" type="button" onclick="el('portraitInput').click()" title="Нажмите, чтобы выбрать изображение">
+                            <img id="portraitImg" alt="Портрет персонажа" hidden>
+                            <span id="portraitHint">Загрузите изображение</span>
+                            <span class="portrait-change" id="portraitChange" hidden>Заменить</span>
+                        </button>
+                        <input type="file" id="portraitInput" accept="image/*" hidden onchange="portraitPicked(event)">
+                    </div>
+                </div>
+                <div class="col" id="p2r"></div>
+            </section>
+            <!-- Страница 3 -->
+            <section class="sheet">
+                <div class="notes-grid notes3" id="notes3"></div>
+            </section>
+            <!-- Страница 4 -->
+            <section class="sheet page4">
+                <div class="col">
+                    <div class="blk">
+                        <span class="lbl">Заклинательная характеристика</span>
+                        <select class="inp" data-k="spellability" id="spellability">
+                            <option value="">Нет</option>
+                            <option value="str">Сила</option>
+                            <option value="dex">Ловкость</option>
+                            <option value="con">Телосложение</option>
+                            <option value="int">Интеллект</option>
+                            <option value="wis">Мудрость</option>
+                            <option value="cha">Харизма</option>
+                        </select>
+                        <div class="spell-info">
+                            <div>
+                                <div class="v" id="spellMod">—</div>
+                                <span class="lbl">Заклинательный модификатор</span>
+                            </div>
+                            <div>
+                                <div class="v" id="spellDC">—</div>
+                                <span class="lbl">Сложность спасброска</span>
+                            </div>
+                            <div>
+                                <div class="v" id="spellAtk">—</div>
+                                <span class="lbl">Бонус атаки</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="blk">
+                        <span class="lbl">Ячейки заклинаний</span>
+                        <div class="tbl-scroll" style="margin-top:6px">
+                            <table class="tbl slots">
+                                <thead>
+                                    <tr>
+                                        <th>Ур.</th>
+                                        <th>1</th>
+                                        <th>2</th>
+                                        <th>3</th>
+                                        <th>4</th>
+                                        <th>5</th>
+                                        <th>6</th>
+                                        <th>7</th>
+                                        <th>8</th>
+                                        <th>9</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Всего</td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot1"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot2"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot3"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot4"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot5"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot6"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot7"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot8"></td>
+                                        <td><input class="inp" type="number" min="0" data-k="slot9"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="blk">
+                        <div class="spell-head">
+                            <span class="lbl">Заговоры и подготовленные заклинания</span>
+                            <div class="spell-actions">
+                                <button class="tbtn spell-prep-open" type="button" onclick="openSpellPrep()">Подготовить заклинания</button>
+                                <button class="tbtn" id="spellCardsBtn" type="button" onclick="openSpellCards()">Карточки (0)</button>
+                            </div>
+                        </div>
+                        <div class="spell-empty" id="spellEmpty">Пока ничего не подготовлено.</div>
+                        <div class="tbl-scroll" id="spellTableWrap" style="margin-top:6px" hidden>
+                            <table class="tbl" id="spellTable">
+                                <thead>
+                                    <tr>
+                                        <th>Ур.</th>
+                                        <th>Название</th>
+                                        <th>Время</th>
+                                        <th>Дистанция</th>
+                                        <th>К</th>
+                                        <th>Р</th>
+                                        <th>М</th>
+                                        <th>Заметки</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="spells"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="mini-grid">
+                        <div class="blk">
+                            <span class="lbl">Размер</span><select data-k="size">
+                            <option value="tiny">Крошечный</option>
+                            <option value="small">Маленький</option>
+                            <option value="medium" selected="">Средний</option>
+                            <option value="large">Большой</option>
+                            <option value="huge">Огромный</option>
+                            </select>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Грузоподъёмность</span>
+                            <div class="val" id="carry">150 фунт.</div>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Прыжок в.</span>
+                            <div class="val" id="jumpHigh">3 фут.</div>
+                        </div>
+                        <div class="blk">
+                            <span class="lbl">Прыжок д.</span>
+                            <div class="val" id="jumpLong">10 фут.</div>
+                        </div>
+                    </div>
+                    <div class="blk textblock">
+                        <span class="lbl">Внешность</span>
+                        <textarea data-k="look" style="min-height:85px" spellcheck="false"></textarea>
+                    </div>
+                    <div class="blk textblock">
+                        <span class="lbl">Предыстория и личные качества</span>
+                        <textarea data-k="bg" style="min-height:235px" spellcheck="false"></textarea>
+                        <label class="line-label"><span class="lbl">Мировоззрение</span><input class="inp" data-k="alignment"></label>
+                    </div>
+                    <div class="blk textblock">
+                        <span class="lbl">Снаряжение</span>
+                        <textarea data-k="equip" style="min-height:230px" spellcheck="false"></textarea>
+                        <span class="lbl" style="margin-top:6px">Настройка на магические предметы</span>
+                        <div class="attune-row">
+                            <input type="checkbox" data-k="att1"><input class="inp" data-k="att1name" placeholder="Предмет">
+                        </div>
+                        <div class="attune-row">
+                            <input type="checkbox" data-k="att2"><input class="inp" data-k="att2name" placeholder="Предмет">
+                        </div>
+                        <div class="attune-row">
+                            <input type="checkbox" data-k="att3"><input class="inp" data-k="att3name" placeholder="Предмет">
+                        </div>
+                    </div>
+                    <div class="blk">
+                        <span class="lbl">Монеты</span>
+                        <div class="coins">
+                            <label class="coin"><span class="lbl">ММ</span><input class="inp" type="number" min="0" value="0" data-k="cp"></label>
+                            <label class="coin"><span class="lbl">СМ</span><input class="inp" type="number" min="0" value="0" data-k="sp"></label>
+                            <label class="coin"><span class="lbl">ЗМ</span><input class="inp" type="number" min="0" value="0" data-k="gp"></label>
+                            <label class="coin"><span class="lbl">ЭМ</span><input class="inp" type="number" min="0" value="0" data-k="ep"></label>
+                            <label class="coin"><span class="lbl">ПМ</span><input class="inp" type="number" min="0" value="0" data-k="pp"></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <section class="spell-cards-section" id="spellCardsSection" hidden>
+            <div class="spell-cards-head">
+                <h2>Карточки заклинаний</h2>
+                <button class="tbtn spell-print-btn" id="spellCardsPrint" type="button" onclick="printSpellCards()">Печать карточек</button>
+            </div>
+            <div class="spell-cards-body">
+                <div class="spell-cards-grid" id="spellCardsGrid"></div>
+            </div>
+        </section>
+        <button class="pdf-btn" onclick="window.print()" title="Скачать PDF">PDF</button>
+        <div class="toast" id="toast"></div>
+        <dialog class="dice-dialog" id="diceDialog">
+            <div class="dice-head">
+                <h2>Кубы</h2>
+                <button class="dice-close" type="button" onclick="closeDice()" aria-label="Закрыть">×</button>
+            </div>
+            <div class="dice-body">
+                <div>
+                    <span class="dice-label">Бросить куб</span>
+                    <div class="dice-bonus">
+                        <label><span class="dice-label">Характеристика</span><select id="diceAbility" aria-label="Бонус от характеристики"><option value="">Без характеристики</option></select></label>
+                        <label><span class="dice-label">Владение</span><select id="diceProf" aria-label="Бонус мастерства"><option value="0">Без владения</option><option value="1">Мастерство</option><option value="2">Экспертиза</option></select></label>
+                        <span class="dice-bonus-hint" id="diceBonusHint">Бонус: +0</span>
+                    </div>
+                    <div class="dice-buttons">
+                        <button type="button" onclick="rollFromTab(4)">d4</button>
+                        <button type="button" onclick="rollFromTab(6)">d6</button>
+                        <button type="button" onclick="rollFromTab(8)">d8</button>
+                        <button type="button" onclick="rollFromTab(10)">d10</button>
+                        <button type="button" onclick="rollFromTab(12)">d12</button>
+                        <button type="button" onclick="rollFromTab(20)">d20</button>
+                        <button type="button" onclick="rollFromTab(100)">d100</button>
+                    </div>
+                    <div class="dice-last" id="diceLast">—</div>
+                </div>
+                <div>
+                    <span class="dice-label">Записать бросок с реального кубика</span>
+                    <div class="dice-manual">
+                        <label><span class="dice-label">Куб</span><select id="manualDie"><option>d4</option><option>d6</option><option>d8</option><option>d10</option><option>d12</option><option selected>d20</option><option>d100</option></select></label>
+                        <label><span class="dice-label">Результат</span><input id="manualResult" type="number" min="1" max="20" placeholder="1–20"></label>
+                        <label><span class="dice-label">Подпись</span><input id="manualNote" placeholder="Например: Атлетика"></label>
+                        <button class="tbtn" type="button" onclick="saveManualRoll()">Записать</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="dice-log-head">
+                        <span class="dice-label">Журнал бросков</span>
+                        <button class="tbtn" type="button" onclick="clearDiceLog()">Очистить</button>
+                    </div>
+                    <div class="dice-log" id="diceHistory"></div>
+                </div>
+            </div>
+        </dialog>
+        <dialog class="task-dialog" id="taskDialog">
+            <div class="dice-head">
+                <h2>Тасклисты</h2>
+                <button class="dice-close" type="button" onclick="closeTasks()" aria-label="Закрыть">×</button>
+            </div>
+            <div class="task-body">
+                <div class="task-lists">
+                    <div class="task-panel">
+                        <div class="task-title"><h3>Общие задачи</h3><span class="task-count" id="generalTaskCount">0 активно</span></div>
+                        <div class="task-list" id="generalTaskList"></div>
+                        <form class="task-add" onsubmit="addTask(event, 'general')">
+                            <input id="generalTaskInput" placeholder="Новая общая задача" maxlength="200">
+                            <button class="tbtn" type="submit">Добавить</button>
+                        </form>
+                        <button class="task-clear" type="button" onclick="clearDoneTasks('general')">Очистить выполненные</button>
+                    </div>
+                    <div class="task-panel">
+                        <div class="task-title"><h3>Личные задачи</h3><span class="task-count" id="personalTaskCount">0 активно</span></div>
+                        <div class="task-list" id="personalTaskList"></div>
+                        <form class="task-add" onsubmit="addTask(event, 'personal')">
+                            <input id="personalTaskInput" placeholder="Новая личная задача" maxlength="200">
+                            <button class="tbtn" type="submit">Добавить</button>
+                        </form>
+                        <button class="task-clear" type="button" onclick="clearDoneTasks('personal')">Очистить выполненные</button>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+        <dialog class="spell-dialog" id="spellPrepDialog">
+            <div class="dice-head">
+                <h2>Подготовка заклинаний</h2>
+                <button class="dice-close" type="button" onclick="closeSpellPrep()" aria-label="Закрыть">×</button>
+            </div>
+            <div class="spell-prep-body">
+                <p class="spell-hint">Отметьте заклинания, которые персонаж держит подготовленными. Изменения сохраняются сразу.</p>
+                <div class="spell-prep-tools">
+                    <input id="spellSearch" type="search" placeholder="Поиск по названию…" autocomplete="off" oninput="renderSpellPrep()" aria-label="Поиск заклинаний">
+                    <select id="spellLevelFilter" onchange="renderSpellPrep()" aria-label="Фильтр по кругу">
+                        <option value="">Все круги</option>
+                        <option value="0">Заговоры</option>
+                        <option value="1">1 круг</option>
+                    </select>
+                    <span class="spell-prep-count" id="spellPreparedCount">Подготовлено: 0</span>
+                </div>
+                <div class="spell-prep-list" id="spellPrepList"></div>
+                <div class="spell-prep-foot">
+                    <span class="spell-hint">Пока в книге заклинаний 5 тестовых заклинаний.</span>
+                    <button class="tbtn" type="button" onclick="closeSpellPrep()">Готово</button>
+                </div>
+            </div>
+        </dialog>
+        <script src="DndApi.js?v=2"></script>
+        <script>
+            let activeCharacterId = '';
+            try {
+                activeCharacterId = new URLSearchParams(location.search).get('character')
+                    || localStorage.getItem('dnd-character') || '';
+            } catch (e) {}
+            const charSuffix = activeCharacterId ? ':' + activeCharacterId : '';
+            const KEY = 'lss-student-sheet' + charSuffix;
+            const DICE_KEY = 'lss-dice-log' + charSuffix;
+            const TASK_KEY = 'lss-task-list' + charSuffix;
+            const SPELL_KEY = 'lss-spell-state' + charSuffix;
+            const PORTRAIT_KEY = 'lss-site-portrait' + charSuffix;
+            const $ = s => document.querySelector(s);
+            const el = id => document.getElementById(id);
+            const AB = [
+                { id:'str', n:'Сила', col:1, skills:['Атлетика'] },
+                { id:'dex', n:'Ловкость', col:1, skills:['Акробатика','Ловкость рук','Скрытность'] },
+                { id:'con', n:'Телосложение', col:1, skills:[] },
+                { id:'int', n:'Интеллект', col:2, skills:['Анализ','История','Магия','Природа','Религия'] },
+                { id:'wis', n:'Мудрость', col:2, skills:['Восприятие','Выживание','Медицина','Проницательность','Уход за животными'] },
+                { id:'cha', n:'Харизма', col:2, skills:['Выступление','Запугивание','Обман','Убеждение'] }
+            ];
+            const SPELLS = [
+                {
+                    id:'fire-bolt', name:'Огненный снаряд', nameEn:'Fire Bolt', level:0, school:'Эвокация',
+                    time:'Действие', range:'120 футов', duration:'Мгновенная',
+                    concentration:false, ritual:false, material:false, components:'В, С', source:'SRD 5.1',
+                    desc:['Вы метаете в цель огненный шар. Совершите дальнобойную атаку заклинанием. При попадании цель получает 1к10 урона огнём. Горючий предмет, который никто не несёт и не надевает, загорается.'],
+                    upcast:'Урон увеличивается на 1к10, когда вы достигаете 5-го (2к10), 11-го (3к10) и 17-го (4к10) уровня.'
+                },
+                {
+                    id:'healing-word', name:'Лечащее слово', nameEn:'Healing Word', level:1, school:'Эвокация',
+                    time:'Бонусное действие', range:'60 футов', duration:'Мгновенная',
+                    concentration:false, ritual:false, material:false, components:'В', source:'SRD 5.1',
+                    desc:['Существо, которое вы видите в пределах дистанции, восстанавливает 1к4 + ваш заклинательный модификатор хитов. Заклинание не действует на нежить и конструктов.'],
+                    upcast:'Восстановление хитов увеличивается на 1к4 за каждый круг ячейки выше 1-го.'
+                },
+                {
+                    id:'shield', name:'Щит', nameEn:'Shield', level:1, school:'Ограждение',
+                    time:'Реакция', range:'На себя', duration:'1 раунд',
+                    concentration:false, ritual:false, material:false, components:'В, С', source:'SRD 5.1',
+                    desc:['В ответ на попадание по вам или на то, что вы становитесь целью заклинания «Волшебная стрела», вы создаёте магический барьер. До начала вашего следующего хода у вас +5 к КЗ, включая вызвавшую срабатывание атаку, и вы невосприимчивы к «Волшебной стреле».'],
+                    upcast:''
+                },
+                {
+                    id:'magic-missile', name:'Волшебная стрела', nameEn:'Magic Missile', level:1, school:'Эвокация',
+                    time:'Действие', range:'120 футов', duration:'Мгновенная',
+                    concentration:false, ritual:false, material:false, components:'В, С', source:'SRD 5.1',
+                    desc:['Вы создаёте три светящихся дротика. Каждый попадает в выбранное вами существо, которое вы видите в пределах дистанции. Дротик наносит 1к4 + 1 урона силовым полем. Все дротики бьют одновременно и могут выбрать одну цель или разных.'],
+                    upcast:'На каждом круге ячейки выше 1-го создаётся ещё один дротик.'
+                },
+                {
+                    id:'bless', name:'Благословение', nameEn:'Bless', level:1, school:'Очарование',
+                    time:'Действие', range:'30 футов', duration:'До 1 минуты',
+                    concentration:true, ritual:false, material:true, components:'В, С, М', source:'SRD 5.1',
+                    desc:['Вы благословляете до трёх существ на свой выбор, которых видите в пределах дистанции. Пока заклинание действует, они добавляют 1к4 к броскам атаки и спасброскам.'],
+                    upcast:'При использовании ячейки 2-го круга или выше вы можете выбрать ещё одно существо за каждый круг выше 1-го.'
+                }
+            ];
+            const SPELL_ICONS = {
+                time:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10M5 17.5h10M6.2 2.5c0 3.8 3.8 4.8 3.8 7.5s-3.8 3.7-3.8 7.5M13.8 2.5c0 3.8-3.8 4.8-3.8 7.5s3.8 3.7 3.8 7.5"/></svg>',
+                range:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="6" width="16" height="8" rx="1.5"/><path d="M6 6v3M9.5 6v2M13 6v3M16.5 6v2"/></svg>',
+                duration:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10.5" cy="11.5" r="6.2"/><path d="M10.5 8.6v3.1l2.1 1.3M8 2.6h5M10.5 2.6v2.7M15.7 6l1.5 1.5"/></svg>',
+                comp:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2 11.8 7.5 17 10l-5.2 2.5L10 17.8 8.2 12.5 3 10l5.2-2.5Z"/></svg>'
+            };
+            let spellState = { prepared: [], notes: {} };
+            let portraitData = '';
+            let serverOnline = false;
+            let currentRoomId = '';
+            let serverSaveTimer = null;
+            let serverSaveChain = Promise.resolve();
+
+            function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+            function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+            function openRoomCharacters() {
+                const roomId = currentRoomId || safeGet('dnd-room') || '';
+                window.location.href = roomId
+                    ? 'Characters.html?room=' + encodeURIComponent(roomId)
+                    : 'Login.html';
+            }
+            function sheetPath() {
+                return activeCharacterId
+                    ? '/api/sheet?character=' + encodeURIComponent(activeCharacterId)
+                    : '/api/sheet';
+            }
+            function fmt(n) { return (n >= 0 ? '+' : '') + n; }
+
+            function buildAbilities() {
+                AB.forEach(a => {
+                    let h = `<div class="blk ability"><span class="lbl">${a.n}</span>
+<div class="ab-row"><button class="mod" onclick="roll('${a.id}')">+0</button><input class="inp score" type="number" min="1" max="30" value="10" data-k="ab-${a.id}"></div>
+<div class="ab-labels"><span class="lbl">модификатор</span><span class="lbl">значение</span></div>
+<div class="skill-row save"><input type="checkbox" data-k="save-${a.id}"><button type="button" class="b" data-b-save="${a.id}" onclick="rollSave('${a.id}')" title="Бросить спасбросок: ${a.n}" aria-label="Бросить спасбросок: ${a.n}">+0</button><span class="nm">Спасбросок</span></div>`;
+                    a.skills.forEach(s => {
+                        h += `<div class="skill-row"><input type="checkbox" data-k="sk-${a.id}-${s}"><button type="button" class="b" data-b-skill="${a.id}-${s}" onclick="rollSkill('${a.id}','${s}')" title="Бросить: ${s}" aria-label="Бросить проверку: ${s}">+0</button><span class="nm">${s}</span></div>`;
+                    });
+                    el('col' + a.col).insertAdjacentHTML('beforeend', h + '</div>');
+                });
+                el('col1').insertAdjacentHTML('beforeend', `
+<div class="blk exh"><span class="lbl" id="exhLabel">Истощение 0/6</span><div class="exh-row">${Array.from({ length: 6 }, (_, i) => `<input type="checkbox" data-k="exh${i}">`).join('')}</div></div>
+<div class="blk exh"><span class="lbl">Героическое вдохновение</span><div class="exh-row"><input type="checkbox" data-k="insp"></div></div>
+<input type="hidden" id="exhApplied" data-k="exhApplied" value="0">`);
+            }
+
+            function buildTables() {
+                el('weapons').innerHTML = Array.from({ length: 3 }, (_, i) => `<tr><td><input data-k="w${i}n"></td><td><input data-k="w${i}b"></td><td><input data-k="w${i}d"></td><td><input data-k="w${i}t"></td></tr>`).join('');
+            }
+
+            function noteBlock(key, title) {
+                return `<div class="blk textblock"><span class="lbl">${title}</span><textarea data-k="${key}" spellcheck="false"></textarea></div>`;
+            }
+
+            function buildNotes() {
+                el('p2l').insertAdjacentHTML('beforeend', noteBlock('goals', 'Цели и задачи'));
+                el('p2r').innerHTML = [['allies','Союзники и организации'],['extra','Дополнительные способности и умения'],['treasure','Сокровища']].map(x => noteBlock(x[0], x[1])).join('');
+                el('notes3').innerHTML = `<div class="col">${[1,2,3].map(i => noteBlock('n' + i, 'Заметки')).join('')}</div><div class="col">${[4,5,6].map(i => noteBlock('n' + i, 'Заметки')).join('')}</div>`;
+            }
+
+            function skillBonus(box, pb) {
+                return box.checked ? pb * (box.classList.contains('expertise') ? 2 : 1) : 0;
+            }
+
+            function exhaustionLevel() {
+                return document.querySelectorAll('input[type=checkbox][data-k^="exh"]:checked').length;
+            }
+
+            function setExhaustion(level, announce, persist = true) {
+                const applied = parseInt(el('exhApplied').value) || 0;
+                const delta = level - applied;
+                if (delta) {
+                    const speed = $('[data-k="speed"]');
+                    speed.value = Math.max(0, (parseInt(speed.value) || 0) - 5 * delta);
+                    const init = $('[data-k="init"]');
+                    init.value = fmt((parseInt(init.value) || 0) - 2 * delta);
+                    el('exhApplied').value = String(level);
+                }
+                recalc();
+                if (persist) save();
+                if (!announce) return;
+                if (level === 6) toast('Истощение 6/6 — персонаж погибает.');
+                else if (level > 0) toast('Истощение ' + level + '/6: −' + (level * 2) + ' к d20-броскам, скорость −' + (level * 5) + ' фут.');
+                else toast('Истощение снято.');
+            }
+
+            function recalc() {
+                const pb = parseInt(el('profInput').value) || 2;
+                const level = exhaustionLevel();
+                const penalty = level * 2;
+                const exhLabel = el('exhLabel');
+                exhLabel.textContent = level === 6 ? 'Истощение 6/6 — смерть' : 'Истощение ' + level + '/6';
+                exhLabel.title = level ? 'Штраф −' + penalty + ' к проверкам, спасброскам и атакам; скорость −' + (level * 5) + ' фут.' + (level === 6 ? ' Персонаж погибает.' : '') : 'Нет истощения';
+                exhLabel.parentElement.classList.toggle('dead', level === 6);
+                AB.forEach(a => {
+                    const score = parseInt($('[data-k="ab-' + a.id + '"]').value) || 10;
+                    const m = Math.floor((score - 10) / 2);
+                    $('[data-k="ab-' + a.id + '"]').closest('.ability').querySelector('.mod').textContent = fmt(m);
+                    $('[data-b-save="' + a.id + '"]').textContent = fmt(m + ($('[data-k="save-' + a.id + '"]').checked ? pb : 0) - penalty);
+                    a.skills.forEach(s => {
+                        const box = $('[data-k="sk-' + a.id + '-' + s + '"]');
+                        $('[data-b-skill="' + a.id + '-' + s + '"]').textContent = fmt(m + skillBonus(box, pb) - penalty);
+                    });
+                });
+                const wisMod = Math.floor(((parseInt($('[data-k="ab-wis"]').value) || 10) - 10) / 2);
+                const perception = $('[data-k="sk-wis-Восприятие"]');
+                el('passive').value = 10 + wisMod + skillBonus(perception, pb) - penalty;
+                const ability = el('spellability').value;
+                if (ability) {
+                    const m = Math.floor(((parseInt($('[data-k="ab-' + ability + '"]').value) || 10) - 10) / 2);
+                    el('spellMod').textContent = fmt(m);
+                    el('spellDC').textContent = 8 + pb + m;
+                    el('spellAtk').textContent = fmt(pb + m - penalty);
+                } else {
+                    el('spellMod').textContent = el('spellDC').textContent = el('spellAtk').textContent = '—';
+                }
+                const strength = parseInt($('[data-k="ab-str"]').value) || 10;
+                const size = { tiny:.5, small:1, medium:1, large:2, huge:4 }[$('[data-k="size"]').value] || 1;
+                el('carry').textContent = Math.floor(strength * 15 * size) + ' фунт.';
+                el('jumpHigh').textContent = Math.max(0, 3 + Math.floor((strength - 10) / 2)) + ' фут.';
+                el('jumpLong').textContent = Math.max(0, strength) + ' фут.';
+            }
+
+            function save() {
+                const data = collectSheetData();
+                safeSet(KEY, JSON.stringify(data));
+                if (!serverOnline) {
+                    el('saveHint').textContent = 'Сохранено локально';
+                    return;
+                }
+                queueServerSave();
+            }
+
+            function collectSheetData() {
+                const data = {};
+                document.querySelectorAll('[data-k]').forEach(e => {
+                    data[e.dataset.k] = e.type === 'checkbox' ? (e.classList.contains('expertise') ? 2 : e.checked) : e.value;
+                });
+                return data;
+            }
+
+            function queueServerSave() {
+                if (!serverOnline) return;
+                el('saveHint').textContent = 'Сохранение…';
+                clearTimeout(serverSaveTimer);
+                serverSaveTimer = setTimeout(pushSheet, 350);
+            }
+
+            function pushSheet() {
+                if (!serverOnline) return Promise.resolve();
+                const payload = {
+                    sheet: collectSheetData(),
+                    portrait: portraitData,
+                    spellState: spellState,
+                    diceLog: diceLog
+                };
+                serverSaveChain = serverSaveChain.then(async () => {
+                    await DndApi.put(sheetPath(), payload);
+                    el('saveHint').textContent = 'Сохранено';
+                }).catch(() => {
+                    el('saveHint').textContent = 'Не удалось сохранить на сервере';
+                });
+                return serverSaveChain;
+            }
+
+            function applySheetData(data) {
+                document.querySelectorAll('[data-k]').forEach(e => {
+                    const key = e.dataset.k;
+                    if (!(key in data)) return;
+                    if (e.type === 'checkbox') {
+                        e.checked = !!data[key];
+                        e.classList.toggle('expertise', data[key] === 2);
+                    } else e.value = data[key];
+                });
+                const boxes = [...document.querySelectorAll('input[type=checkbox][data-k^="exh"]')];
+                const level = boxes.filter(b => b.checked).length;
+                boxes.forEach((b, i) => b.checked = i < level);
+                setExhaustion(level, false, false);
+            }
+
+            function load() {
+                let data = {};
+                try { data = JSON.parse(safeGet(KEY) || '{}'); } catch (e) {}
+                applySheetData(data);
+            }
+
+            function showPortrait(data) {
+                const has = !!data;
+                portraitData = has ? data : '';
+                const img = el('portraitImg');
+                if (has) img.src = data; else img.removeAttribute('src');
+                img.hidden = !has;
+                el('portraitHint').hidden = has;
+                el('portraitChange').hidden = !has;
+                el('portraitRemove').hidden = !has;
+                el('portraitBox').classList.toggle('has-img', has);
+                el('portraitBox').title = has ? 'Нажмите, чтобы заменить изображение' : 'Нажмите, чтобы выбрать изображение';
+            }
+
+            function loadPortrait() {
+                const data = safeGet(PORTRAIT_KEY);
+                showPortrait(data && data.indexOf('data:image/') === 0 ? data : '');
+            }
+
+            function portraitPicked(e) {
+                const input = e.target;
+                const file = input.files && input.files[0];
+                if (!file) return;
+                if (!file.type || file.type.indexOf('image/') !== 0) {
+                    toast('Выберите файл изображения.');
+                    input.value = '';
+                    return;
+                }
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const max = 900;
+                    const scale = Math.min(1, max / (img.naturalWidth || 1), max / (img.naturalHeight || 1));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                    const ctx = canvas.getContext('2d');
+                    const type = file.type === 'image/png' || file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+                    if (type === 'image/jpeg') {
+                        ctx.fillStyle = '#202022';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    const data = canvas.toDataURL(type, 0.86);
+                    try {
+                        localStorage.setItem(PORTRAIT_KEY, data);
+                    } catch (err) {
+                        toast('Не удалось сохранить портрет — изображение слишком большое.');
+                        input.value = '';
+                        return;
+                    }
+                    showPortrait(data);
+                    queueServerSave();
+                    input.value = '';
+                    toast('Портрет сохранён');
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    input.value = '';
+                    toast('Не удалось открыть изображение.');
+                };
+                img.src = url;
+            }
+
+            function removePortrait() {
+                try { localStorage.removeItem(PORTRAIT_KEY); } catch (e) {}
+                el('portraitInput').value = '';
+                showPortrait('');
+                queueServerSave();
+                toast('Портрет убран');
+            }
+
+            let toastTimer;
+            let diceLog = [];
+            let taskData = { general: [], personal: [] };
+            function toast(text) {
+                const t = el('toast');
+                t.textContent = text;
+                t.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+            }
+
+            function roll(id) {
+                const score = parseInt($('[data-k="ab-' + id + '"]').value) || 10;
+                const r = rollDie(20);
+                const m = Math.floor((score - 10) / 2) - exhaustionLevel() * 2;
+                const name = AB.find(a => a.id === id).n;
+                addDiceLog({ sides:20, result:r, mod:m, total:r + m, label:name, kind:'system' });
+                toast(rollToast(r, m, name));
+            }
+
+            function rollToast(result, mod, label) {
+                return 'd20: ' + result + (mod < 0 ? ' − ' : ' + ') + Math.abs(mod) + ' = ' + (result + mod) + ' · ' + label;
+            }
+
+            function rollSkill(id, skill) {
+                const a = AB.find(x => x.id === id);
+                const box = $('[data-k="sk-' + id + '-' + skill + '"]');
+                const pb = parseInt(el('profInput').value) || 2;
+                const parts = [a.n];
+                if (box.classList.contains('expertise')) parts.push('экспертиза');
+                else if (box.checked) parts.push('мастерство');
+                const penalty = exhaustionLevel() * 2;
+                const mod = abilityModifier(id) + skillBonus(box, pb) - penalty;
+                const r = rollDie(20);
+                addDiceLog({ sides:20, result:r, mod:mod, total:r + mod, label:skill, source:parts.join(', '), exhPenalty:penalty, kind:'system' });
+                toast(rollToast(r, mod, skill));
+            }
+
+            function rollSave(id) {
+                const a = AB.find(x => x.id === id);
+                const box = $('[data-k="save-' + id + '"]');
+                const pb = parseInt(el('profInput').value) || 2;
+                const penalty = exhaustionLevel() * 2;
+                const mod = abilityModifier(id) + (box.checked ? pb : 0) - penalty;
+                const r = rollDie(20);
+                addDiceLog({ sides:20, result:r, mod:mod, total:r + mod, label:'Спасбросок: ' + a.n, source:a.n + (box.checked ? ', мастерство' : ''), exhPenalty:penalty, kind:'system' });
+                toast(rollToast(r, mod, 'Спасбросок: ' + a.n));
+            }
+
+            function rollDie(sides) {
+                if (window.crypto && crypto.getRandomValues) {
+                    const buf = new Uint32Array(1);
+                    const limit = Math.floor(0x100000000 / sides) * sides;
+                    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+                    return buf[0] % sides + 1;
+                }
+                return Math.floor(Math.random() * sides) + 1;
+            }
+
+            function esc(text) {
+                return String(text).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+            }
+
+            function loadDiceLog() {
+                try {
+                    const data = JSON.parse(safeGet(DICE_KEY) || '[]');
+                    return Array.isArray(data) ? data : [];
+                } catch (e) { return []; }
+            }
+
+            function renderDiceLog() {
+                const list = el('diceHistory');
+                if (!diceLog.length) {
+                    list.innerHTML = '<div class="dice-empty">Пока нет бросков.</div>';
+                    return;
+                }
+                list.innerHTML = diceLog.map(r => {
+                    const sign = r.mod > 0 ? ' + ' + r.mod : r.mod < 0 ? ' − ' + Math.abs(r.mod) : '';
+                    const time = new Date(r.time).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+                    let extra = r.label ? ' · ' + esc(r.label) : '';
+                    if (r.source) {
+                        let from = esc(r.source);
+                        if (r.exhPenalty) from += ', истощение −' + Number(r.exhPenalty);
+                        extra += ' (' + from + ')';
+                    }
+                    return `<div class="dice-entry"><span class="dice-time">${time}</span><span class="dice-kind${r.kind === 'irl' ? ' irl' : ''}">${r.kind === 'irl' ? 'ИРЛ' : 'система'}</span><span>d${Number(r.sides)}${sign} → <b>${Number(r.total)}</b>${extra}</span></div>`;
+                }).join('');
+            }
+
+            function addDiceLog(entry) {
+                entry.time = Date.now();
+                diceLog.unshift(entry);
+                if (diceLog.length > 100) diceLog.length = 100;
+                safeSet(DICE_KEY, JSON.stringify(diceLog));
+                queueServerSave();
+                renderDiceLog();
+            }
+
+            function abilityModifier(id) {
+                const score = parseInt($('[data-k="ab-' + id + '"]').value) || 10;
+                return Math.floor((score - 10) / 2);
+            }
+
+            function diceBonus(sides) {
+                const a = AB.find(x => x.id === el('diceAbility').value);
+                const pb = parseInt(el('profInput').value) || 2;
+                const prof = parseInt(el('diceProf').value, 10) || 0;
+                const base = (a ? abilityModifier(a.id) : 0) + pb * prof;
+                const exhPenalty = sides === 20 ? exhaustionLevel() * 2 : 0;
+                const parts = [];
+                if (a) parts.push(a.n);
+                if (prof === 1) parts.push('мастерство');
+                if (prof === 2) parts.push('экспертиза');
+                return { mod: base - exhPenalty, base: base, source: parts.join(', '), exhPenalty: exhPenalty };
+            }
+
+            function updateDiceBonus() {
+                const b = diceBonus(20);
+                let text = 'Бонус: ' + fmt(b.base);
+                if (b.source) text += ' · ' + b.source;
+                if (b.exhPenalty) text += ' · к d20 −' + b.exhPenalty + ' за истощение';
+                el('diceBonusHint').textContent = text;
+            }
+
+            function fillDiceBonus() {
+                const select = el('diceAbility');
+                const previous = select.value;
+                select.innerHTML = '<option value="">Без характеристики</option>' + AB.map(a => '<option value="' + a.id + '">' + a.n + ' ' + fmt(abilityModifier(a.id)) + '</option>').join('');
+                if (AB.some(a => a.id === previous)) select.value = previous;
+                const pb = parseInt(el('profInput').value) || 2;
+                el('diceProf').options[1].textContent = 'Мастерство ' + fmt(pb);
+                el('diceProf').options[2].textContent = 'Экспертиза ' + fmt(pb * 2);
+                updateDiceBonus();
+            }
+
+            function syncManualDie() {
+                const sides = parseInt(el('manualDie').value.replace('d', ''), 10);
+                el('manualResult').max = sides;
+                el('manualResult').placeholder = '1–' + sides;
+                el('manualResult').value = '';
+            }
+
+            function openDice() {
+                diceLog = loadDiceLog();
+                renderDiceLog();
+                fillDiceBonus();
+                syncManualDie();
+                el('diceDialog').showModal();
+            }
+
+            function closeDice() {
+                el('diceDialog').close();
+            }
+
+            function rollFromTab(sides) {
+                const result = rollDie(sides);
+                const b = diceBonus(sides);
+                const sign = b.mod > 0 ? ' + ' + b.mod : b.mod < 0 ? ' − ' + Math.abs(b.mod) : '';
+                el('diceLast').innerHTML = 'd' + sides + ': ' + result + sign + ' = <b>' + (result + b.mod) + '</b>' + (b.source ? ' · ' + esc(b.source) : '');
+                addDiceLog({ sides:sides, result:result, mod:b.mod, total:result + b.mod, source:b.source, exhPenalty:b.exhPenalty, label:'', kind:'system' });
+            }
+
+            function saveManualRoll() {
+                const sides = parseInt(el('manualDie').value.replace('d', ''), 10);
+                const result = parseInt(el('manualResult').value, 10);
+                if (!(result >= 1 && result <= sides)) {
+                    toast('Результат должен быть от 1 до ' + sides + '.');
+                    return;
+                }
+                const b = diceBonus(sides);
+                addDiceLog({ sides:sides, result:result, mod:b.mod, total:result + b.mod, source:b.source, exhPenalty:b.exhPenalty, label:el('manualNote').value.trim(), kind:'irl' });
+                el('manualResult').value = '';
+                el('manualNote').value = '';
+                el('manualResult').focus();
+            }
+
+            function clearDiceLog() {
+                if (!diceLog.length) return;
+                diceLog = [];
+                safeSet(DICE_KEY, '[]');
+                queueServerSave();
+                renderDiceLog();
+            }
+
+            function loadSpellState() {
+                let data = {};
+                try { data = JSON.parse(safeGet(SPELL_KEY) || '{}'); } catch (e) {}
+                return normalizeSpellState(data);
+            }
+
+            function normalizeSpellState(data) {
+                if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+                const prepared = Array.isArray(data.prepared) ? data.prepared.filter(id => SPELLS.some(s => s.id === id)) : [];
+                const notes = data.notes && typeof data.notes === 'object' && !Array.isArray(data.notes) ? data.notes : {};
+                return { prepared: prepared, notes: notes };
+            }
+
+            function saveSpellState() {
+                safeSet(SPELL_KEY, JSON.stringify(spellState));
+                queueServerSave();
+            }
+
+            function spellLevelName(s) {
+                return s.level === 0 ? 'Заговор' : s.level + ' круг';
+            }
+
+            function preparedSpells() {
+                return SPELLS.filter(s => spellState.prepared.includes(s.id)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'ru'));
+            }
+
+            function renderPreparedSpells() {
+                const spells = preparedSpells();
+                el('spellEmpty').hidden = spells.length > 0;
+                el('spellTableWrap').hidden = spells.length === 0;
+                el('spellCardsBtn').textContent = 'Карточки (' + spells.length + ')';
+                el('spells').innerHTML = spells.map(s => {
+                    const note = spellState.notes[s.id] || '';
+                    return `<tr>
+                        <td class="spell-lvl">${s.level}</td>
+                        <td><span class="spell-name">${esc(s.name)}</span></td>
+                        <td class="spell-cell">${esc(s.time)}</td>
+                        <td class="spell-cell">${esc(s.range)}</td>
+                        <td class="check"><input type="checkbox" disabled ${s.concentration ? 'checked' : ''} aria-label="Концентрация"></td>
+                        <td class="check"><input type="checkbox" disabled ${s.ritual ? 'checked' : ''} aria-label="Ритуал"></td>
+                        <td class="check"><input type="checkbox" disabled ${s.material ? 'checked' : ''} aria-label="Материальный компонент"></td>
+                        <td><input class="spell-note" data-spell-note="${s.id}" value="${esc(note)}" aria-label="Заметка: ${esc(s.name)}"></td>
+                    </tr>`;
+                }).join('');
+                renderSpellCards();
+            }
+
+            function updateSpellPrepCount() {
+                el('spellPreparedCount').textContent = 'Подготовлено: ' + spellState.prepared.length;
+            }
+
+            function togglePreparedSpell(id, on) {
+                if (!SPELLS.some(s => s.id === id)) return;
+                if (on) {
+                    if (!spellState.prepared.includes(id)) spellState.prepared.push(id);
+                } else {
+                    spellState.prepared = spellState.prepared.filter(x => x !== id);
+                }
+                saveSpellState();
+                const box = document.querySelector('.spell-item input[data-spell-id="' + id + '"]');
+                if (box) box.closest('.spell-item').classList.toggle('picked', on);
+                updateSpellPrepCount();
+                renderPreparedSpells();
+            }
+
+            function renderSpellPrep() {
+                const query = el('spellSearch').value.trim().toLowerCase();
+                const level = el('spellLevelFilter').value;
+                const list = SPELLS.filter(s => {
+                    const text = (s.name + ' ' + s.school + ' ' + s.desc.join(' ')).toLowerCase();
+                    return (level === '' || s.level === Number(level)) && text.includes(query);
+                });
+                el('spellPrepList').innerHTML = list.length ? list.map(s => {
+                    const on = spellState.prepared.includes(s.id);
+                    const flags = [s.concentration ? 'Концентрация' : '', s.ritual ? 'Ритуал' : '', s.material ? 'Материальный компонент' : ''].filter(Boolean).join(' · ');
+                    return `<label class="spell-item${on ? ' picked' : ''}">
+                        <input type="checkbox" data-spell-id="${s.id}" ${on ? 'checked' : ''} onchange="togglePreparedSpell('${s.id}', this.checked)">
+                        <span class="spell-item-body">
+                            <span class="spell-item-title"><span class="spell-badge">${s.level}</span>${esc(s.name)}<span class="spell-item-kind">${esc(spellLevelName(s))} · ${esc(s.school)}</span></span>
+                            <span class="spell-item-meta">${esc(s.time)} · ${esc(s.range)} · ${esc(s.duration)}</span>
+                            <span class="spell-item-desc">${esc(s.desc.join(' '))}</span>
+                            ${flags ? `<span class="spell-item-flags">${flags}</span>` : ''}
+                        </span>
+                    </label>`;
+                }).join('') : '<div class="spell-prep-empty">Ничего не найдено.</div>';
+                updateSpellPrepCount();
+            }
+
+            function openSpellPrep() {
+                spellState = loadSpellState();
+                el('spellSearch').value = '';
+                el('spellLevelFilter').value = '';
+                renderSpellPrep();
+                renderPreparedSpells();
+                el('spellPrepDialog').showModal();
+            }
+
+            function closeSpellPrep() {
+                el('spellPrepDialog').close();
+            }
+
+            function spellCardHTML(s) {
+                const upcast = s.upcast ? `<p class="spell-card-up"><b>На больших кругах.</b> ${esc(s.upcast)}</p>` : '';
+                return `<article class="spell-card">
+                    <div class="spell-card-top">
+                        <span class="spell-card-level">${s.level}</span>
+                        <h3>${esc(s.name)}</h3>
+                    </div>
+                    <div class="spell-card-meta">
+                        ${s.concentration ? '<span class="spell-card-conc" title="Концентрация">К</span>' : ''}
+                        <span>${SPELL_ICONS.time}${esc(s.time)}</span>
+                        <span>${SPELL_ICONS.range}${esc(s.range)}</span>
+                        <span>${SPELL_ICONS.duration}${esc(s.duration)}</span>
+                    </div>
+                    <div class="spell-card-text">${s.desc.map(p => `<p>${esc(p)}</p>`).join('')}${upcast}</div>
+                    <div class="spell-card-foot">
+                        <div class="spell-card-comp">${SPELL_ICONS.comp}<span>${esc(s.components || '—')}</span></div>
+                        <div class="spell-card-bottom"><span>${esc(s.school)}${s.nameEn ? ' | ' + esc(s.nameEn) : ''}</span><span class="spell-card-source">${esc(s.source || '')}</span></div>
+                    </div>
+                </article>`;
+            }
+
+            function renderSpellCards() {
+                const spells = preparedSpells();
+                el('spellCardsSection').hidden = spells.length === 0;
+                el('spellCardsGrid').innerHTML = spells.map(spellCardHTML).join('');
+            }
+
+            function openSpellCards() {
+                spellState = loadSpellState();
+                renderPreparedSpells();
+                if (!preparedSpells().length) {
+                    openSpellPrep();
+                    return;
+                }
+                el('spellCardsSection').scrollIntoView({ block:'start' });
+            }
+
+            function printSpellCards() {
+                if (!preparedSpells().length) {
+                    toast('Сначала подготовьте хотя бы одно заклинание.');
+                    return;
+                }
+                document.body.classList.add('printing-cards');
+                window.addEventListener('afterprint', () => document.body.classList.remove('printing-cards'), { once:true });
+                window.print();
+                setTimeout(() => document.body.classList.remove('printing-cards'), 1500);
+            }
+
+            function loadTasks() {
+                try {
+                    const data = JSON.parse(safeGet(TASK_KEY) || '{}');
+                    return { general:Array.isArray(data.general) ? data.general : [], personal:Array.isArray(data.personal) ? data.personal : [] };
+                } catch (e) { return { general:[], personal:[] }; }
+            }
+
+            function saveTasks() {
+                safeSet(TASK_KEY, JSON.stringify(taskData));
+            }
+
+            function renderTasks() {
+                ['general', 'personal'].forEach(kind => {
+                    const items = taskData[kind];
+                    el(kind + 'TaskList').innerHTML = items.length ? items.map(t => `<div class="task-item${t.done ? ' done' : ''}"><label><input type="checkbox"${t.done ? ' checked' : ''} onchange="toggleTask('${kind}','${t.id}')"><span>${esc(t.text)}</span></label><button class="task-del" type="button" onclick="removeTask('${kind}','${t.id}')" title="Удалить">×</button></div>`).join('') : '<div class="task-empty">Пока пусто</div>';
+                    el(kind + 'TaskCount').textContent = items.filter(t => !t.done).length + ' активно';
+                });
+            }
+
+            function openTasks() {
+                taskData = loadTasks();
+                renderTasks();
+                el('taskDialog').showModal();
+            }
+
+            function closeTasks() {
+                el('taskDialog').close();
+            }
+
+            function addTask(event, kind) {
+                event.preventDefault();
+                const input = el(kind + 'TaskInput');
+                const text = input.value.trim();
+                if (!text) return;
+                taskData[kind].push({ id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:text, done:false });
+                input.value = '';
+                saveTasks();
+                renderTasks();
+                input.focus();
+            }
+
+            function toggleTask(kind, id) {
+                const item = taskData[kind].find(t => t.id === id);
+                if (!item) return;
+                item.done = !item.done;
+                saveTasks();
+                renderTasks();
+            }
+
+            function removeTask(kind, id) {
+                taskData[kind] = taskData[kind].filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+
+            function clearDoneTasks(kind) {
+                taskData[kind] = taskData[kind].filter(t => !t.done);
+                saveTasks();
+                renderTasks();
+            }
+
+            function editEffects() {
+                const value = prompt('Состояния через запятую:', $('[data-k="conditions"]').value);
+                if (value !== null) { $('[data-k="conditions"]').value = value.trim(); save(); }
+            }
+
+            function share() {
+                navigator.clipboard?.writeText(location.href).then(() => toast('Ссылка скопирована')).catch(() => prompt('Скопируйте ссылку:', location.href));
+            }
+
+            async function settings() {
+                if (!confirm('Очистить лист и удалить сохранённые данные?')) return;
+                safeSet(KEY, '{}');
+                try { localStorage.removeItem(PORTRAIT_KEY); } catch (e) {}
+                portraitData = '';
+                if (serverOnline) {
+                    try {
+                        await DndApi.put(sheetPath(), { sheet: {}, portrait: '', spellState: spellState, diceLog: diceLog });
+                    } catch (e) {
+                        toast('Не удалось очистить данные на сервере');
+                        return;
+                    }
+                }
+                location.reload();
+            }
+
+            function updateVoid() {
+                const v = Math.max(0, Math.min(100, parseInt(el('voidRange').value) || 0));
+                const shade = Math.round(255 * (1 - v / 100));
+                const c = `rgb(${shade},${shade},${shade})`;
+                el('voidRange').style.background = `linear-gradient(90deg,${c} ${v}%,var(--field) ${v}%)`;
+                el('voidPct').textContent = v + '%';
+            }
+            el('voidRange').addEventListener('input', updateVoid);
+
+            document.addEventListener('input', e => {
+                recalc();
+                save();
+                const note = e.target.closest('[data-spell-note]');
+                if (note) {
+                    spellState.notes[note.dataset.spellNote] = note.value;
+                    saveSpellState();
+                }
+            });
+            document.addEventListener('change', () => { recalc(); save(); });
+            document.addEventListener('click', e => {
+                const box = e.target.closest('input[type=checkbox][data-k^="sk-"]');
+                if (!box) return;
+                if (box.classList.contains('expertise')) {
+                    if (!box.checked) box.classList.remove('expertise');
+                } else if (!box.checked) {
+                    e.preventDefault();
+                    box.checked = true;
+                    box.classList.add('expertise');
+                }
+                recalc();
+                save();
+            });
+            document.addEventListener('click', e => {
+                const box = e.target.closest('input[type=checkbox][data-k^="exh"]');
+                if (!box) return;
+                const boxes = [...document.querySelectorAll('input[type=checkbox][data-k^="exh"]')];
+                const level = boxes.indexOf(box) + (box.checked ? 1 : 0);
+                boxes.forEach((b, i) => b.checked = i < level);
+                setExhaustion(level, true);
+            });
+            el('shieldCb').addEventListener('change', () => {
+                const ac = el('acInput');
+                ac.value = Math.max(0, (parseInt(ac.value) || 0) + (el('shieldCb').checked ? 2 : -2));
+                save();
+            });
+            el('diceDialog').addEventListener('click', e => {
+                if (e.target === el('diceDialog')) closeDice();
+            });
+            el('diceAbility').addEventListener('change', updateDiceBonus);
+            el('diceProf').addEventListener('change', updateDiceBonus);
+            el('manualDie').addEventListener('change', syncManualDie);
+            el('taskDialog').addEventListener('click', e => {
+                if (e.target === el('taskDialog')) closeTasks();
+            });
+            el('spellPrepDialog').addEventListener('click', e => {
+                if (e.target === el('spellPrepDialog')) closeSpellPrep();
+            });
+            buildAbilities();
+            buildTables();
+            buildNotes();
+            updateVoid();
+            taskData = loadTasks();
+            renderTasks();
+
+            async function initSheet() {
+                el('saveHint').textContent = 'Загрузка…';
+                if (activeCharacterId) {
+                    try {
+                        await DndApi.post('/api/session/character', { characterId: activeCharacterId });
+                    } catch (e) {}
+                }
+                let payload = null;
+                try {
+                    payload = await DndApi.get(sheetPath());
+                    serverOnline = true;
+                } catch (e) {
+                    serverOnline = false;
+                }
+
+                if (serverOnline) {
+                    const sheetData = payload && payload.sheet && typeof payload.sheet === 'object' ? payload.sheet : {};
+                    applySheetData(sheetData);
+                    spellState = normalizeSpellState(payload && payload.spellState);
+                    diceLog = payload && Array.isArray(payload.diceLog) ? payload.diceLog : [];
+                    showPortrait(payload && typeof payload.portrait === 'string' && payload.portrait.indexOf('data:image/') === 0 ? payload.portrait : '');
+                    if (payload && payload.characterId) {
+                        activeCharacterId = payload.characterId;
+                        try { localStorage.setItem('dnd-character', activeCharacterId); } catch (e) {}
+                    }
+                    if (payload && payload.roomId) {
+                        currentRoomId = payload.roomId;
+                        try { localStorage.setItem('dnd-room', currentRoomId); } catch (e) {}
+                    }
+                    if (payload && payload.characterName) document.title = payload.characterName + ' — D&D 2024';
+                    safeSet(KEY, JSON.stringify(sheetData));
+                    safeSet(SPELL_KEY, JSON.stringify(spellState));
+                    safeSet(DICE_KEY, JSON.stringify(diceLog));
+                    try {
+                        if (portraitData) localStorage.setItem(PORTRAIT_KEY, portraitData);
+                        else localStorage.removeItem(PORTRAIT_KEY);
+                    } catch (e) {}
+                } else {
+                    spellState = loadSpellState();
+                    diceLog = loadDiceLog();
+                    load();
+                    loadPortrait();
+                }
+                el('saveHint').textContent = serverOnline ? 'Сохранено' : 'Сервер недоступен — локально';
+                renderDiceLog();
+                renderPreparedSpells();
+            }
+            initSheet();
+        </script>
+    </body>
+</html>

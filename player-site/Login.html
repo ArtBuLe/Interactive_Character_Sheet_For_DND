@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#181818">
+<title>Вход в игру — D&amp;D 2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Login.css">
+</head>
+<body class="login-page">
+<div class="login-wrap">
+    <header class="login-topbar">
+        <span class="login-brand">D&amp;D 2024</span>
+        <span class="login-top-title">Вход в игру</span>
+        <span class="login-demo">данные из базы</span>
+    </header>
+
+    <main class="login-sheet">
+        <div class="login-head">
+            <div>
+                <span class="login-step">Шаг 1 · подключение</span>
+                <h1>Комнаты</h1>
+                <p>Выбери комнату, чтобы перейти к выбору персонажа.</p>
+            </div>
+            <div class="login-head-actions">
+                <span class="login-total" id="roomTotal" aria-live="polite"></span>
+                <button type="button" class="tbtn login-create-btn" id="createRoomBtn">Создать кампанию</button>
+            </div>
+        </div>
+
+        <div class="login-sort-row">
+            <span class="lbl">сортировка</span>
+            <div class="login-sort" role="group" aria-label="Тип комнат">
+                <button type="button" class="tbtn login-sort-btn is-active" data-mode="campaign" aria-pressed="true">Кампании <span class="tab-count" id="campaignCount">0</span></button>
+                <button type="button" class="tbtn login-sort-btn" data-mode="oneshot" aria-pressed="false">Ваншоты <span class="tab-count" id="oneshotCount">0</span></button>
+            </div>
+        </div>
+
+        <div class="login-room-list" id="roomList" aria-live="polite">
+            <div class="login-empty">Загрузка комнат…</div>
+        </div>
+    </main>
+
+    <footer class="login-foot">Комнаты и персонажи хранятся в базе DndServerApp.</footer>
+</div>
+
+<div class="login-toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="login-dialog" id="createRoomDialog" aria-labelledby="createRoomTitle">
+    <form id="createRoomForm" novalidate>
+        <div class="login-dialog-head">
+            <div>
+                <span class="login-step">Новая кампания</span>
+                <h2 id="createRoomTitle">Создать кампанию</h2>
+            </div>
+            <button type="button" class="login-dialog-close" id="closeCreateRoom" aria-label="Закрыть">×</button>
+        </div>
+        <div class="login-dialog-body">
+            <label class="login-field">
+                <span class="lbl">название</span>
+                <input id="newRoomName" type="text" autocomplete="off" maxlength="80" placeholder="Например, Хроники Изумрудного острова">
+            </label>
+            <label class="login-field">
+                <span class="lbl">тип</span>
+                <select id="newRoomMode">
+                    <option value="campaign">Кампания</option>
+                    <option value="oneshot">Ваншот</option>
+                </select>
+            </label>
+            <label class="login-field">
+                <span class="lbl">описание</span>
+                <input id="newRoomDescription" type="text" autocomplete="off" maxlength="200" placeholder="Необязательно">
+            </label>
+            <div class="login-error" id="createRoomError" role="alert"></div>
+        </div>
+        <div class="login-dialog-actions">
+            <button type="button" class="tbtn" id="cancelCreateRoom">Отмена</button>
+            <button type="submit" class="tbtn tbtn-primary">Создать</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="DndApi.js?v=2"></script>
+<script src="Login.js"></script>
+</body>
+</html>

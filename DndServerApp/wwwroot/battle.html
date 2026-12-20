@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бой · Dungeon Master Short</title>
+<link rel="stylesheet" href="assets/battle-page.css?v=mxt35u1o">
+</head>
+<body class="battle-page">
+
+<div class="top-bar">
+  <div class="top-left">
+    <button class="tbtn" type="button" onclick="window.location.href='/'">Назад</button>
+    <div class="title">Бой · Трекер инициативы</div>
+  </div>
+  <div class="top-actions">
+    <div class="round-box"><div class="lbl">Раунд</div><div class="value" id="roundTop">1</div></div>
+    <button class="tbtn" id="wallBtn" onclick="toggleWallEdit()" title="Поставить или убрать стену">Стены</button>
+    <button class="tbtn" id="coverBtn" onclick="toggleCoverEdit()" title="Поставить или убрать укрытие">Укрытия</button>
+    <button class="tbtn" id="blockBtn" onclick="toggleBlockView()" title="Показать диагонали, закрытые углом из двух стен">Углы</button>
+    <button class="tbtn" id="bpAddBtn" onclick="openAdd()" title="Добавить существо вручную">Новое существо</button>
+    <button class="tbtn" id="bpRosterBtn" onclick="bpOpenRoster()">＋ Участники</button>
+    <button class="tbtn light" id="bpPrepBtn" onclick="bpTogglePhase()">Начать бой</button>
+    <button class="tbtn" id="bpNewBtn" onclick="newBattle()">Новый бой</button>
+  </div>
+</div>
+
+<div id="bpBanner" class="bp-banner"></div>
+
+<div class="main">
+  <aside class="left-panel">
+    <div class="left-scroll" id="leftScroll"></div>
+    <button class="end-turn" onclick="endTurn()">Закончить ход</button>
+  </aside>
+
+  <div class="right">
+    <div class="init-bar" id="initBar"></div>
+    <div class="field-hud" id="fieldHud">
+      <div class="hud-move">
+        <div class="big"><span id="hudRemain">30</span> <small>фут.</small></div>
+        <div>
+          <div class="lbl" id="hudName">Ход</div>
+          <div class="hud-bar"><i id="hudBar"></i></div>
+        </div>
+        <button class="tbtn" id="undoMoveBtn" onclick="undoMove()">Отменить перемещение</button>
+      </div>
+      <div class="hud-rule">Диагональ чередуется: <b>5 → 10 → 5 → 10</b> · две диагонали = 15 фут.<br>Вдоль стены диагональ <b style="color:var(--ok)">разрешена</b>; запрещён только угол между двух стен.</div>
+      <div class="legend">
+        <span id="moveLegend"><i class="lg-route"></i> маршрут · клик = ход</span>
+        <span id="aimLegend" style="display:none"><i class="lg-aim"></i> прицел · клик = цель</span>
+        <span><i class="lg-wall"></i> стена</span>
+        <span><i class="lg-block"></i> закрытый угол</span>
+        <span><i class="lg-hp" style="border-color:var(--ok)"></i> &gt;50%</span>
+        <span><i class="lg-hp" style="border-color:var(--warn)"></i> 25–50%</span>
+        <span><i class="lg-hp" style="border-color:var(--danger)"></i> &lt;25%</span>
+      </div>
+    </div>
+    <div class="cover-bar" id="coverBar" aria-live="polite"></div>
+    <div class="aim-bar" id="aimBar" aria-live="polite"></div>
+    <div class="field-wrap"><div class="field-stage"><div class="field" id="field"></div><div id="resultPop" class="result-pop" role="status" aria-live="polite"></div></div></div>
+    <div class="log-panel"><span class="lbl">Журнал боя</span><div id="logLines"></div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tokenModal">
+  <div class="modal">
+    <h3 id="tmName">Существо</h3>
+    <div class="modal-desc" id="tmDesc"></div>
+    <div class="info-row"><span class="lbl">Хиты</span><span class="val" id="tmHp"></span></div>
+    <div class="info-row"><span class="lbl">КЗ / Инициатива</span><span class="val" id="tmAc"></span></div>
+    <div class="info-row"><span class="lbl">Скорость</span><span class="val" id="tmSpeed"></span></div>
+    <div class="info-row"><span class="lbl">Дистанция до активного</span><span class="val" id="tmDist"></span></div>
+    <div class="info-row"><span class="lbl">Укрытие от активного</span><span class="val" id="tmCover"></span></div>
+    <div class="info-row"><span class="lbl">Спасброски</span><span class="val" id="tmSaves"></span></div>
+    <div class="modal-actions">
+      <button class="btn-light" id="tmAttack" onclick="attackTargetFromModal()">Прицелиться</button>
+    </div>
+    <div style="margin-top:14px"><span class="lbl">Состояния</span></div>
+    <div class="cond-tags" id="tmConds"></div>
+    <div style="margin-top:14px"><span class="lbl">Ручное изменение хитов</span></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <input id="tmDelta" type="number" value="5" style="width:80px">
+      <button class="btn-dark" style="flex:1;padding:8px" onclick="applyDelta(-1)">Урон</button>
+      <button class="btn-dark" style="flex:1;padding:8px" onclick="applyDelta(1)">Лечение</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="removeTarget()">Убрать из боя</button>
+      <button class="btn-dark" onclick="closeToken()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h3>Новое существо</h3>
+    <div class="modal-desc">Добавьте участника в трекер инициативы.</div>
+    <form onsubmit="submitAdd(event)">
+      <div class="form-grid">
+        <label class="full"><span class="lbl">Имя</span><input id="aName" required maxlength="40"></label>
+        <label><span class="lbl">Сторона</span><select id="aSide"><option value="enemy">Враг</option><option value="ally">Союзник</option></select></label>
+        <label><span class="lbl">Инициатива</span><input id="aInit" type="number" value="10"></label>
+        <label><span class="lbl">Хиты</span><input id="aHp" type="number" min="1" value="15"></label>
+        <label><span class="lbl">КЗ</span><input id="aAc" type="number" min="1" value="14"></label>
+        <label><span class="lbl">Скорость, фут.</span><input id="aSpeed" type="number" min="5" step="5" value="30"></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-dark" type="button" onclick="closeAdd()">Отмена</button>
+        <button class="btn-light" type="submit">Добавить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/battle-page-adapter.js?v=mxt35u1o"></script>
+<script>
+const COLS=18, ROWS=11, CELL=40, KEY='combat-data';
+const SAVE_NAMES={str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
+const SAVE_GEN={str:'Силы',dex:'Ловкости',con:'Телосложения',int:'Интеллекта',wis:'Мудрости',cha:'Харизмы'};
+const SAVE_SHORT={str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'};
+const CONDITIONS={
+  restrained:{name:'Опутан',hint:'Скорость 0; его атаки с помехой, спасброски Ловкости с помехой; атаки по нему с преимуществом.'}
+};
+const COVER_LEVELS={
+  none:{name:'Без укрытия',acBonus:0,dexBonus:0},
+  half:{name:'Полуукрытие',acBonus:2,dexBonus:2},
+  threeQuarters:{name:'Укрытие 3/4',acBonus:5,dexBonus:5},
+  total:{name:'Полное укрытие',acBonus:0,dexBonus:0}
+};
+const COVER_TYPES={
+  table:{name:'Стол',short:'Стол',level:'half'},
+  counter:{name:'Стойка',short:'Стойка',level:'half'},
+  barrel:{name:'Бочка',short:'Бочка',level:'half'},
+  crate:{name:'Ящик',short:'Ящик',level:'half'},
+  pillar:{name:'Колонна',short:'Колонна',level:'threeQuarters'},
+  tree:{name:'Толстое дерево',short:'Дерево',level:'threeQuarters'}
+};
+const $=id=>document.getElementById(id);
+let state=null, undoSnap=null, targetId=null, animating=false, wallEdit=false, blockView=false;
+let coverEdit=false, coverTool='table';
+let aim=null;
+let serverOnline=false, serverSaveTimer=null, serverSaveChain=Promise.resolve();
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function safeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function safeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function num(v,d=0){const n=Number(v);return Number.isFinite(n)?n:d;}
+function signed(n){n=num(n);return (n>=0?'+':'−')+Math.abs(n);}
+
+function seed(){
+  const mk=o=>Object.assign({actions:{action:false,bonus:false,reaction:false},moved:0,tempAc:0,startX:o.x,startY:o.y,conditions:[],saves:{}},o);
+  return {
+    round:1, turnIndex:0,
+    walls:[[8,3],[8,4],[8,5],[9,2],[9,7],[10,7],[5,2],[6,2],[12,9]],
+    covers:[
+      {x:6,y:6,type:'table'},
+      {x:5,y:8,type:'counter'},{x:6,y:8,type:'counter'},
+      {x:7,y:8,type:'barrel'},
+      {x:11,y:6,type:'crate'},{x:11,y:8,type:'pillar'}
+    ],
+    combatants:[
+      mk({id:'k1',name:'Рыцарь 1',side:'enemy',hp:22,hpMax:22,ac:18,init:18,speed:30,x:12,y:4,
+        saves:{str:3,dex:0,con:2,int:-1,wis:1,cha:0},
+        weapons:[{name:'Двуручный меч',atk:4,dmg:'2d6+2',range:5,type:'Рубящий'}]}),
+      mk({id:'p1',name:'Игрок 1',side:'ally',isPlayer:true,hp:24,hpMax:24,ac:16,init:14,speed:30,x:3,y:5,
+        spellDC:13, saves:{str:0,dex:2,con:2,int:3,wis:2,cha:0},
+        weapons:[{name:'Длинный меч',atk:5,dmg:'1d8+3',range:5,type:'Рубящий'},{name:'Лёгкий арбалет',atk:4,dmg:'1d8+2',range:80,type:'Колющий'}],
+        abilities:[
+          {name:'Второе дыхание',uses:1,max:1,cost:'bonus',heal:'1d10+4',desc:'Бонусным действием восстановить хиты.'},
+          {name:'Прилив действий',uses:1,max:1,cost:'free',desc:'Дополнительное действие в этот ход.'},
+          {name:'Защитный выпад',uses:2,max:2,cost:'reaction',desc:'+2 КЗ до начала следующего хода.'}
+        ],
+        slots:{1:{used:0,max:4},2:{used:0,max:3},3:{used:0,max:2}},
+        spells:[
+          {name:'Огненный снаряд',lvl:1,atk:5,dmg:'2d10',range:60},
+          {name:'Лечение ран',lvl:1,heal:'1d8+3',range:5},
+          {name:'Паутина',lvl:2,range:60,save:'dex',area:{shape:'square',side:20},effect:'restrained',desc:'Куб 20 футов: спасбросок Ловкости или состояние «Опутан».'},
+          {name:'Огненный шар',lvl:3,dmg:'8d6',range:150,save:'dex',area:{shape:'circle',radius:20},half:true,desc:'Сфера радиусом 20 футов: спасбросок Ловкости, половина урона при успехе.'}
+        ]}),
+      mk({id:'k2',name:'Рыцарь 2',side:'enemy',hp:18,hpMax:18,ac:17,init:11,speed:30,x:13,y:7,
+        saves:{str:2,dex:1,con:2,int:-1,wis:0,cha:-1},
+        weapons:[{name:'Длинный меч',atk:4,dmg:'1d8+2',range:5,type:'Рубящий'}]}),
+      mk({id:'p2',name:'Игрок 2',side:'ally',hp:20,hpMax:20,ac:14,init:8,speed:35,x:2,y:7,
+        saves:{str:2,dex:3,con:2,int:0,wis:1,cha:-1},
+        weapons:[{name:'Короткий меч',atk:4,dmg:'1d6+2',range:5,type:'Колющий'},{name:'Короткий лук',atk:5,dmg:'1d6+2',range:80,type:'Колющий'}],
+        abilities:[{name:'Второе дыхание',uses:1,max:1,cost:'bonus',heal:'1d10+3',desc:'Бонусным действием восстановить хиты.'}]})
+    ],
+    log:[]
+  };
+}
+
+function enrichSpell(s){
+  if(!s||typeof s!=='object')return s;
+  if(s.name==='Огненный снаряд' && s.range==null)s.range=60;
+  if(s.name==='Лечение ран'){
+    if(s.range==null)s.range=5;
+    if(s.heal==null)s.heal='1d8+3';
+  }
+  if(s.name==='Паутина'){
+    if(s.range==null)s.range=60;
+    if(s.save==null)s.save='dex';
+    if(s.area==null)s.area={shape:'square',side:20};
+    if(s.effect==null)s.effect='restrained';
+    if(!s.desc)s.desc='Куб 20 футов: спасбросок Ловкости или состояние «Опутан».';
+  }
+  if(s.name==='Огненный шар'){
+    if(s.range==null)s.range=150;
+    if(s.save==null)s.save='dex';
+    if(s.area==null)s.area={shape:'circle',radius:20};
+    if(s.half==null)s.half=true;
+    if(!s.desc)s.desc='Сфера радиусом 20 футов: спасбросок Ловкости, половина урона при успехе.';
+  }
+  return s;
+}
+
+function normalizeState(){
+  if(!state||typeof state!=='object') state=seed();
+  if(!Array.isArray(state.walls)) state.walls=[];
+  state.walls=state.walls.filter(w=>Array.isArray(w)&&Number.isFinite(+w[0])&&Number.isFinite(+w[1])).map(w=>[+w[0],+w[1]]);
+  if(!Array.isArray(state.covers)) state.covers=[];
+  const seenCovers=new Set();
+  state.covers=state.covers.filter(o=>{
+    if(!o||typeof o!=='object'||!COVER_TYPES[o.type])return false;
+    const cx=+o.x, cy=+o.y;
+    if(!Number.isInteger(cx)||!Number.isInteger(cy)||cx<0||cy<0||cx>=COLS||cy>=ROWS)return false;
+    const key=cx+','+cy;
+    if(seenCovers.has(key)||state.walls.some(w=>w[0]===cx&&w[1]===cy))return false;
+    seenCovers.add(key); o.x=cx; o.y=cy;
+    return true;
+  });
+  if(!Array.isArray(state.combatants)) state.combatants=[];
+  if(!Array.isArray(state.log)) state.log=[];
+  state.round=Math.max(1,Math.round(num(state.round,1)));
+  state.turnIndex=Math.max(0,Math.round(num(state.turnIndex,0)));
+  state.combatants=state.combatants.filter(c=>c&&typeof c==='object');
+  state.combatants.forEach(c=>{
+    c.id=c.id||uid('c');
+    c.name=c.name||'Существо';
+    c.side=c.side==='ally'?'ally':'enemy';
+    c.hp=Math.max(0,Math.round(num(c.hp,1)));
+    c.hpMax=Math.max(1,Math.round(num(c.hpMax,c.hp||1)));
+    c.hp=Math.min(c.hp,c.hpMax);
+    c.ac=Math.round(num(c.ac,10));
+    c.init=Math.round(num(c.init,0));
+    c.speed=Math.max(0,Math.round(num(c.speed,30)));
+    c.x=Math.round(num(c.x,0));
+    c.y=Math.round(num(c.y,0));
+    if(c.startX==null)c.startX=c.x;
+    if(c.startY==null)c.startY=c.y;
+    if(!c.actions||typeof c.actions!=='object')c.actions={action:false,bonus:false,reaction:false};
+    ['action','bonus','reaction'].forEach(k=>c.actions[k]=!!c.actions[k]);
+    c.moved=Math.max(0,num(c.moved,0));
+    c.tempAc=num(c.tempAc,0);
+    if(!Array.isArray(c.conditions))c.conditions=[];
+    c.conditions=c.conditions.filter(k=>typeof k==='string'&&CONDITIONS[k]);
+    if(!c.saves||typeof c.saves!=='object')c.saves={};
+    if(!Array.isArray(c.weapons))c.weapons=[];
+    if(!Array.isArray(c.abilities))c.abilities=[];
+    if(c.slots&&typeof c.slots==='object'){
+      Object.keys(c.slots).forEach(lv=>{
+        const s=c.slots[lv]||{};
+        const max=Math.max(0,Math.round(num(s.max,0)));
+        c.slots[lv]={used:Math.min(max,Math.max(0,Math.round(num(s.used,0)))),max};
+      });
+    }
+    if(Array.isArray(c.spells)){
+      c.spells=c.spells.filter(Boolean).map(enrichSpell);
+      if(c.spellDC==null&&c.spells.length)c.spellDC=13;
+    }else if(c.slots&&Object.keys(c.slots).length){
+      c.spells=[];
+    }else{
+      c.spells=[];
+    }
+  });
+  if(!state.combatants.every(c=>Number.isFinite(c.x)&&Number.isFinite(c.y))){
+    state.combatants.forEach(c=>{if(!Number.isFinite(c.x))c.x=0;if(!Number.isFinite(c.y))c.y=0;});
+  }
+  const o=order();
+  if(state.turnIndex>=o.length)state.turnIndex=0;
+}
+
+function order(){ return state.combatants.slice().sort((a,b)=>b.init-a.init); }
+function active(){ const o=order(); return o[state.turnIndex]||o[0]; }
+function byId(id){ return state.combatants.find(c=>c.id===id); }
+function alive(c){ return !!c&&c.hp>0; }
+function dist(a,b){ return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*5; }
+function distToPoint(c,x,y){ return Math.max(Math.abs(c.x-x),Math.abs(c.y-y))*5; }
+function hpColor(c){ const r=hpRatio(c); return r>.5?'var(--ok)':r>.25?'var(--warn)':'var(--danger)'; }
+function isWall(x,y){ return state.walls.some(w=>w[0]===x&&w[1]===y); }
+function coverAt(x,y){ return (state.covers||[]).find(o=>o.x===x&&o.y===y)||null; }
+function isCoverCell(x,y){ return !!coverAt(x,y); }
+function occupied(x,y){ return state.combatants.some(c=>alive(c)&&c.x===x&&c.y===y); }
+function hasCondition(c,key){ return !!(c&&Array.isArray(c.conditions)&&c.conditions.includes(key)); }
+function conditionName(key){ return CONDITIONS[key]?CONDITIONS[key].name:key; }
+function effectiveSpeed(c){ return hasCondition(c,'restrained')?0:c.speed; }
+function remain(c){ return Math.max(0,effectiveSpeed(c)-c.moved); }
+function spellIsCantrip(s){ return !!(s&&(num(s.lvl,0)<=0||s.cantrip)); }
+function spellSlot(c,s){
+  const lvl=Math.round(num(s&&s.lvl,0));
+  if(!c||!c.slots||lvl<=0)return null;
+  return c.slots[lvl]||c.slots[String(lvl)]||null;
+}
+function spellSlotText(c,s){
+  if(spellIsCantrip(s))return 'заговор';
+  const slot=spellSlot(c,s);
+  return slot?('ячейка '+s.lvl+' ур.: '+(slot.max-slot.used)+'/'+slot.max):'нет ячеек';
+}
+function spellDisableReason(c,s){
+  if(!c.actions.action)return '';
+  return 'Действие уже использовано';
+}
+function spellNotReadyReason(c,s){
+  if(c.actions.action)return 'Действие уже использовано';
+  if(spellIsCantrip(s))return '';
+  const slot=spellSlot(c,s);
+  if(!slot)return 'Нет ячеек '+s.lvl+' уровня';
+  if(slot.used>=slot.max)return 'Ячейки '+s.lvl+' уровня закончились';
+  return '';
+}
+function consumeSpellSlot(c,s){
+  if(spellIsCantrip(s))return;
+  const slot=spellSlot(c,s);
+  if(slot)slot.used=Math.min(slot.max,slot.used+1);
+}
+function addCondition(c,key){
+  if(!c||!CONDITIONS[key])return false;
+  if(!Array.isArray(c.conditions))c.conditions=[];
+  if(c.conditions.includes(key))return false;
+  c.conditions.push(key);
+  return true;
+}
+function removeCondition(c,key){
+  if(!c||!Array.isArray(c.conditions))return false;
+  const before=c.conditions.length;
+  c.conditions=c.conditions.filter(k=>k!==key);
+  return c.conditions.length!==before;
+}
+function hpRatio(c){ return c.hpMax>0?c.hp/c.hpMax:0; }
+
+function roll(n){ return 1+Math.floor(Math.random()*n); }
+function dice(notation,crit=false){
+  const expr=String(notation==null?'':notation).replace(/\s+/g,'').toLowerCase();
+  if(!expr)return {total:0,detail:'0'};
+  const re=/([+-]?)(?:(\d+)d(\d+)|(\d+))/g;
+  let total=0, parts=[], matched='';
+  const found=[...expr.matchAll(re)];
+  if(!found.length||found.map(m=>m[0]).join('')!==expr){
+    const flat=Number(expr);
+    return Number.isFinite(flat)?{total:flat,detail:String(flat)}:{total:0,detail:'0'};
+  }
+  found.forEach(m=>{
+    matched+=m[0];
+    const sign=m[1]==='-'?-1:1;
+    if(m[2]!=null){
+      const shownN=+m[2], sides=+m[3], n=shownN*(crit?2:1);
+      const rolls=[]; let sum=0;
+      for(let i=0;i<n;i++){const r=roll(sides);rolls.push(r);sum+=r;}
+      total+=sign*sum;
+      parts.push((m[1]||'')+(crit?n:shownN)+'d'+sides+' → '+rolls.join('+'));
+    }else{
+      const v=+m[4];
+      total+=sign*v;
+      parts.push((m[1]||'')+v);
+    }
+  });
+  return {total,detail:parts.join(' ')};
+}
+function rollSave(t,ability,dc,coverBonus=0){
+  const bonus=num(t&&t.saves&&t.saves[ability],0);
+  coverBonus=Math.max(0,num(coverBonus,0));
+  const dis=ability==='dex'&&hasCondition(t,'restrained');
+  const a=roll(20);
+  let d20=a, text='d20 '+a;
+  if(dis){
+    const b=roll(20);
+    d20=Math.min(a,b);
+    text='d20 '+a+' / '+b+' → '+d20+' (помеха)';
+  }
+  const total=d20+bonus+coverBonus;
+  return {d20,bonus,coverBonus,total,success:total>=dc,dis,text};
+}
+
+function log(html){ state.log.unshift({r:state.round,h:html}); if(state.log.length>80)state.log.length=80; renderLog(); }
+function toast(msg,err,undoFn){
+  const t=$('toast');
+  t.innerHTML='<span>'+esc(msg)+'</span>'+(undoFn?'<button type="button">Отменить</button>':'');
+  if(undoFn)t.querySelector('button').onclick=()=>{undoFn();hideToast();};
+  t.className='toast show'+(err?' error':'');
+  clearTimeout(toast._t); toast._t=setTimeout(hideToast,undoFn?5000:2600);
+}
+function hideToast(){ $('toast').className='toast'; }
+function pushUndo(){ undoSnap=clone(state); }
+function doUndo(){ if(undoSnap){ state=undoSnap; undoSnap=null; aim=null; save(); renderAll(); } }
+function save(){
+  safeSet(KEY,JSON.stringify(state));
+  if(!serverOnline) return;
+  clearTimeout(serverSaveTimer);
+  serverSaveTimer=setTimeout(pushBattle,350);
+}
+function pushBattle(){
+  if(!serverOnline) return Promise.resolve();
+  const payload={state:state};
+  serverSaveChain=serverSaveChain.then(async()=>{
+    await DndApi.put('/api/battle',payload);
+  }).catch(()=>{
+    toast('Не удалось сохранить бой на сервере',true);
+  });
+  return serverSaveChain;
+}
+function loadLocalBattle(){
+  const raw=safeGet(KEY);
+  if(raw){ try{ state=JSON.parse(raw); }catch(e){ state=seed(); } } else state=seed();
+}
+async function initBattle(){
+  let fromServer=false;
+  try{
+    const res=await DndApi.get('/api/battle');
+    serverOnline=true;
+    if(res && res.state && typeof res.state==='object'){
+      state=res.state;
+      fromServer=true;
+    }else{
+      state=seed();
+    }
+  }catch(e){
+    serverOnline=false;
+    loadLocalBattle();
+  }
+  normalizeState();
+  safeSet(KEY,JSON.stringify(state));
+  renderAll();
+  if(serverOnline && !fromServer) await pushBattle();
+}
+
+function showResult(html,kind){
+  const el=$('resultPop'); if(!el)return;
+  el.innerHTML=html;
+  el.className='result-pop show '+(kind||'');
+  clearTimeout(showResult._t);
+  showResult._t=setTimeout(()=>{ if(el.className.indexOf('show')>=0)el.className='result-pop'; },5600);
+}
+
+/* ===== отрисовка ===== */
+function renderAll(){ renderTop(); renderInit(); renderLeft(); renderHud(); renderField(); renderAimBar(); renderCoverBar(); renderLog(); }
+function renderTop(){
+  $('roundTop').textContent=state.round;
+  $('wallBtn').classList.toggle('on',wallEdit);
+  $('blockBtn').classList.toggle('on',blockView);
+  if($('coverBtn'))$('coverBtn').classList.toggle('on',coverEdit);
+  const corners=blockedCornerMarks().length;
+  $('blockBtn').textContent=blockView?('Углы ('+corners+')'):'Углы';
+  $('blockBtn').title=blockView?('Закрытых диагональных углов: '+corners):'Показать диагонали, закрытые углом из двух стен';
+}
+
+function renderInit(){
+  const o=order(); const bar=$('initBar');
+  let h='<span class="round-label">РАУНД '+state.round+' :</span>';
+  if(!o.length)h+='<span class="init-sep">Нет участников</span>';
+  o.forEach((c,i)=>{
+    h+='<div class="init-chip'+(i===state.turnIndex?' current':'')+(alive(c)?'':' dead')+'" onclick="jumpTurn('+i+')"><span>'+esc(c.name)+'</span><span class="iv">'+c.init+'</span></div>';
+    if(i<o.length-1)h+='<span class="init-sep">-</span>';
+  });
+  bar.innerHTML=h;
+}
+
+function renderLeft(){
+  const c=active(); const box=$('leftScroll');
+  if(!c){ box.innerHTML='<div class="section"><span class="lbl">Текущий ход</span><div class="rule-note">В бою нет участников. Добавьте существо или начните новый бой.</div></div>'; return; }
+  const sp=effectiveSpeed(c);
+  let h='<div class="section"><div class="char-head"><span class="char-name">'+esc(c.name)+'</span><span class="side-tag '+c.side+'">'+(c.side==='ally'?'Союзник':'Враг')+'</span></div>'
+    +'<div class="stat-row">'
+    +'<div class="stat-box"><div class="lbl">КЗ</div><div class="value">'+(c.ac+(c.tempAc||0))+'</div></div>'
+    +'<div class="stat-box"><div class="lbl">Хиты</div><div class="value">'+c.hp+'</div></div>'
+    +'<div class="stat-box"><div class="lbl">Скор.</div><div class="value">'+sp+'</div></div>'
+    +'<div class="stat-box"><div class="lbl">Иниц.</div><div class="value">'+c.init+'</div></div></div>'
+    +'<div class="hpbar"><i style="width:'+Math.max(0,Math.min(100,hpRatio(c)*100))+'%;background:'+hpColor(c)+'"></i></div>'
+    +'<div class="hp-text"><span>'+c.hp+' / '+c.hpMax+'</span><span class="lbl">'+(alive(c)?'в строю':'без сознания')+'</span></div>';
+  if(c.conditions.length){
+    h+='<div class="cond-tags">'+c.conditions.map(k=>'<span class="cond-tag" title="'+esc(CONDITIONS[k]?CONDITIONS[k].hint:'')+'">'+esc(conditionName(k))+'</span>').join('')+'</div>';
+  }
+  h+='</div>';
+
+  h+='<div class="section"><span class="lbl">Оружие и атаки</span>';
+  if(!c.weapons.length)h+='<div class="w-meta">Нет оружия.</div>';
+  c.weapons.forEach((w,i)=>{
+    const dis=c.actions.action?' disabled title="Действие уже использовано"':'';
+    h+='<div class="weapon-row"><div class="w-name">'+esc(w.name)+'<div class="w-meta">'+signed(num(w.atk,0))+' · '+esc(w.dmg||'0')+' · '+num(w.range,5)+' фут.</div></div>'
+      +'<button class="mini-btn" onclick="startAim(\'weapon\','+i+')"'+dis+'>Прицелиться</button></div>';
+  });
+  h+='</div>';
+
+  if(c.abilities.length){
+    h+='<div class="section"><span class="lbl">Способности</span>';
+    c.abilities.forEach((a,i)=>{
+      let pips=''; for(let k=0;k<a.max;k++)pips+='<button class="pip'+(k<a.uses?' on':'')+'" type="button" onclick="toggleUse('+i+','+k+')"></button>';
+      h+='<div class="ability-row"><div class="w-name">'+esc(a.name)+'<div class="w-meta">'+esc(a.desc)+'</div></div><div class="uses">'+pips+'</div>'
+        +'<button class="mini-btn" type="button" '+(a.uses>0?'':'disabled')+' onclick="useAbility('+i+')">Применить</button></div>';
+    });
+    h+='</div>';
+  }
+
+  if(c.slots){
+    h+='<div class="section"><span class="lbl">Ячейки заклинаний</span><div class="slot-grid">';
+    Object.keys(c.slots).forEach(lv=>{
+      const s=c.slots[lv]; const r=s.max-s.used; let pips='';
+      for(let k=0;k<s.max;k++)pips+='<button class="pip'+(k<r?' on':'')+'" type="button" onclick="toggleSlot('+lv+','+k+')"></button>';
+      h+='<div class="slot-line"><span class="sl-lbl">Ур. '+lv+'</span><div class="uses">'+pips+'</div><span class="lbl">'+r+'/'+s.max+'</span></div>';
+    });
+    h+='</div></div>';
+  }
+
+  if(c.spells.length){
+    h+='<div class="section"><span class="lbl">Подготовленные заклинания'+(c.spellDC?' · СЛ '+c.spellDC:'')+'</span>';
+    c.spells.forEach((s,i)=>{
+      const reason=spellNotReadyReason(c,s);
+      const dis=reason?' disabled title="'+esc(reason)+'"':'';
+      const bits=[spellIsCantrip(s)?'Заговор':'Ур. '+s.lvl];
+      const range=(s.range==null)?(s.heal?5:(s.area?60:60)):num(s.range,60);
+      bits.push(range+' фут.');
+      if(s.atk!=null)bits.push('атака '+signed(num(s.atk,0)));
+      if(s.save)bits.push('спас. '+esc(SAVE_GEN[String(s.save).toLowerCase()]||s.save)+' СЛ '+(c.spellDC||13));
+      if(s.dmg)bits.push(s.dmg);
+      if(s.heal)bits.push('лечение '+s.heal);
+      if(s.area)bits.push(areaLabel(s.area));
+      h+='<div class="spell-row"><div class="w-name">'+esc(s.name)+(s.desc?'<div class="w-meta">'+esc(s.desc)+'</div>':'')+'<div class="w-meta">'+bits.join(' · ')+'</div></div>'
+        +'<button class="mini-btn" type="button" onclick="castSpell('+i+')"'+dis+'>Сотворить</button></div>';
+    });
+    h+='</div>';
+  }else if(c.slots){
+    h+='<div class="section"><span class="lbl">Подготовленные заклинания</span><div class="w-meta">Заклинаний нет.</div></div>';
+  }
+
+  h+='<div class="section"><span class="lbl">Трекер действий</span>'
+    +'<div class="econ-row"><span>Скорость</span><div class="move-bar"><i style="width:'+(sp?Math.min(100,c.moved/sp*100):0)+'%"></i></div><span class="lbl">'+remain(c)+' фут.</span></div>'
+    +econRow('Действие','action',c)+econRow('Бонусное действие','bonus',c)+econRow('Реакция','reaction',c)
+    +'<div class="rule-note">Диагональ: <b>1-я +5</b>, <b>2-я +10</b> (за две клетки <b>+15</b>), прямая <b>+5</b>. Накопительно: 5 · 15 · 20 · 25 · 30.<br><span class="wallnote">Стоя перед стеной можно скользить по диагонали вдоль неё; закрыт только протискивание в угол между двух стен.</span></div>'
+    +'</div>';
+  box.innerHTML=h;
+}
+function econRow(label,key,c){
+  const used=c.actions[key];
+  return '<div class="econ-row"><span>'+label+'</span><button class="mini-btn econ-toggle'+(used?' used':'')+'" type="button" onclick="toggleAction(\''+key+'\')">'+(used?'Использовано':'Доступно')+'</button></div>';
+}
+function toggleAction(key){ const c=active(); if(!c)return; c.actions[key]=!c.actions[key]; save(); renderLeft(); if(aim)renderAimBar(); }
+function toggleUse(i,k){ const c=active(); const a=c.abilities[i]; a.uses=(k<a.uses)?k:k+1; save(); renderLeft(); }
+function toggleSlot(lv,k){ const c=active(); const s=c.slots[lv]; const r=s.max-s.used; s.used=(k<r)?s.max-k:s.max-k-1; save(); renderLeft(); if(aim)renderAimBar(); }
+
+function refreshTurn(c){
+  c.actions={action:false,bonus:false,reaction:false};
+  c.moved=0; c.startX=c.x; c.startY=c.y; c.tempAc=0;
+}
+
+function useAbility(i){
+  const c=active(); const a=c.abilities[i]; if(!a||a.uses<=0)return;
+  if(a.cost==='bonus'&&c.actions.bonus){toast('Бонусное действие уже использовано',true);return;}
+  if(a.cost==='reaction'&&c.actions.reaction){toast('Реакция уже использована',true);return;}
+  a.uses--;
+  if(a.cost==='bonus')c.actions.bonus=true;
+  if(a.cost==='reaction')c.actions.reaction=true;
+  if(a.heal){ const r=dice(a.heal); c.hp=Math.min(c.hpMax,c.hp+r.total); log('<b>'+esc(c.name)+'</b> использует '+esc(a.name)+': <span class="heal">+'+r.total+' хитов</span>.'); }
+  else if(a.name.indexOf('Прилив')>=0){ c.actions.action=false; log('<b>'+esc(c.name)+'</b> получает дополнительное действие.'); }
+  else if(a.name.indexOf('выпад')>=0){ c.tempAc=num(c.tempAc,0)+2; log('<b>'+esc(c.name)+'</b>: +2 КЗ до начала следующего хода.'); }
+  else log('<b>'+esc(c.name)+'</b> использует '+esc(a.name)+'.');
+  save(); renderAll();
+}
+
+function castSpell(i){ startAim('spell',i); }
+function attackTargetFromModal(){
+  const c=active(), t=byId(targetId);
+  if(!c||!t)return;
+  if(c.id===t.id){toast('Нельзя атаковать себя',true);return;}
+  if(!alive(t)){toast('Цель без сознания',true);return;}
+  if(!c.weapons||!c.weapons.length){toast('У активного существа нет оружия',true);return;}
+  if(c.actions.action){toast('Действие уже использовано',true);return;}
+  const id=t.id;
+  closeToken();
+  startAim('weapon',0,id);
+}
+
+/* ===== линия видимости, укрытия и геометрия ===== */
+function segmentBoxHit(x1,y1,x2,y2,wx,wy){
+  const dx=x2-x1, dy=y2-y1;
+  const EPS=1e-7;
+  let tmin=0, tmax=1;
+  if(Math.abs(dx)<1e-10){
+    if(!(x1>wx+EPS&&x1<wx+1-EPS))return null;
+  }else{
+    let a=(wx-x1)/dx, b=(wx+1-x1)/dx;
+    if(a>b){const t=a;a=b;b=t;}
+    tmin=Math.max(tmin,a); tmax=Math.min(tmax,b);
+  }
+  if(Math.abs(dy)<1e-10){
+    if(!(y1>wy+EPS&&y1<wy+1-EPS))return null;
+  }else{
+    let a=(wy-y1)/dy, b=(wy+1-y1)/dy;
+    if(a>b){const t=a;a=b;b=t;}
+    tmin=Math.max(tmin,a); tmax=Math.min(tmax,b);
+  }
+  const a=Math.max(tmin,0), b=Math.min(tmax,1);
+  return (b-a>1e-5)?{t:a,end:b}:null;
+}
+function segmentBlocked(x1,y1,x2,y2){
+  let best=null;
+  state.walls.forEach(w=>{
+    const hit=segmentBoxHit(x1,y1,x2,y2,w[0],w[1]);
+    if(hit&&(!best||hit.t<best.t))best={t:hit.t,wall:[w[0],w[1]]};
+  });
+  return best||{t:null,wall:null};
+}
+/* Сеточное укрытие по DMG: луч из выбранного угла клетки атакующего к углам клетки цели.
+   Стена блокирует луч, идущий через её внутренность или вдоль её грани.
+   Касание угла в начале/конце линии не считается препятствием — иначе существо
+   у стены получало бы полное укрытие от эффекта, центр которого в его же клетке. */
+function segmentWallHit(x1,y1,x2,y2,wx,wy){
+  const interior=segmentBoxHit(x1,y1,x2,y2,wx,wy);
+  if(interior)return interior;
+  const dx=x2-x1, dy=y2-y1, EPS=1e-7;
+  if(Math.abs(dy)<1e-10 && (Math.abs(y1-wy)<EPS||Math.abs(y1-(wy+1))<EPS)){
+    if(Math.abs(dx)<1e-10)return null;
+    let a=(wx-x1)/dx, b=(wx+1-x1)/dx;
+    if(a>b){const t=a;a=b;b=t;}
+    a=Math.max(a,0); b=Math.min(b,1);
+    if(b-a>1e-5)return {t:a,end:b};
+  }
+  if(Math.abs(dx)<1e-10 && (Math.abs(x1-wx)<EPS||Math.abs(x1-(wx+1))<EPS)){
+    if(Math.abs(dy)<1e-10)return null;
+    let a=(wy-y1)/dy, b=(wy+1-y1)/dy;
+    if(a>b){const t=a;a=b;b=t;}
+    a=Math.max(a,0); b=Math.min(b,1);
+    if(b-a>1e-5)return {t:a,end:b};
+  }
+  return null;
+}
+function wallTouchHit(x1,y1,x2,y2){
+  let best=null;
+  state.walls.forEach(w=>{
+    const hit=segmentWallHit(x1,y1,x2,y2,w[0],w[1]);
+    if(hit&&(!best||hit.t<best.t))best={t:hit.t,wall:[w[0],w[1]]};
+  });
+  return best||{t:null,wall:null};
+}
+function cellCorners(cell){ return [[cell.x,cell.y],[cell.x+1,cell.y],[cell.x,cell.y+1],[cell.x+1,cell.y+1]]; }
+function wallCoverLevelFromCount(n){ return n>=4?'total':n===3?'threeQuarters':n>=1?'half':'none'; }
+function wallCoverFromPoint(ox,oy,t){
+  let blocked=0;
+  cellCorners(t).forEach(pt=>{ if(wallTouchHit(ox,oy,pt[0],pt[1]).wall)blocked++; });
+  return {level:wallCoverLevelFromCount(blocked),blocked};
+}
+function wallCoverForAttack(c,t){
+  let best=4;
+  cellCorners(c).forEach(pt=>{
+    let blocked=0;
+    cellCorners(t).forEach(tp=>{ if(wallTouchHit(pt[0],pt[1],tp[0],tp[1]).wall)blocked++; });
+    best=Math.min(best,blocked);
+  });
+  return {level:wallCoverLevelFromCount(best),blocked:best};
+}
+function firstBlockedWallForAttack(c,t){
+  for(const pt of cellCorners(c))for(const tp of cellCorners(t)){
+    const hit=wallTouchHit(pt[0],pt[1],tp[0],tp[1]);
+    if(hit.wall)return hit.wall;
+  }
+  return null;
+}
+function canSeePointFromCombatant(c,x,y){
+  const px=x+.5, py=y+.5;
+  for(const pt of cellCorners(c))if(!wallTouchHit(pt[0],pt[1],px,py).wall)return true;
+  return false;
+}
+function firstBlockedWallForPoint(c,x,y){
+  const px=x+.5, py=y+.5;
+  for(const pt of cellCorners(c)){
+    const hit=wallTouchHit(pt[0],pt[1],px,py);
+    if(hit.wall)return hit.wall;
+  }
+  return null;
+}
+function makeCover(level,sources){
+  const def=COVER_LEVELS[level]||COVER_LEVELS.none;
+  return {level:def===COVER_LEVELS.none?'none':level,acBonus:def.acBonus,dexBonus:def.dexBonus,label:def.name,sources:sources||[]};
+}
+function coverBetween(origin,target){
+  if(!origin||!target)return makeCover('none',[]);
+  const ax=origin.x+.5, ay=origin.y+.5, bx=target.x+.5, by=target.y+.5;
+  const wallCov=origin.id!=null?wallCoverForAttack(origin,target):wallCoverFromPoint(origin.x+.5,origin.y+.5,target);
+  if(wallCov.level==='total')return makeCover('total',[]);
+  const found=[];
+  if(wallCov.level!=='none')found.push({rank:wallCov.level==='threeQuarters'?2:1,name:'Стена'});
+  (state.covers||[]).forEach(o=>{
+    const def=COVER_TYPES[o.type]; if(!def)return;
+    if(o.x===origin.x&&o.y===origin.y)return;
+    if(o.x===target.x&&o.y===target.y)return;
+    const hit=segmentBoxHit(ax,ay,bx,by,o.x,o.y);
+    if(!hit||hit.t<=1e-5)return;
+    found.push({rank:def.level==='threeQuarters'?2:1,name:def.name});
+  });
+  state.combatants.forEach(u=>{
+    if(!alive(u)||u.id===origin.id||u.id===target.id)return;
+    if(u.x===origin.x&&u.y===origin.y)return;
+    const hit=segmentBoxHit(ax,ay,bx,by,u.x,u.y);
+    if(!hit||hit.t<=1e-5)return;
+    found.push({rank:1,name:u.name});
+  });
+  const best=found.reduce((m,item)=>Math.max(m,item.rank),0);
+  if(!best)return makeCover('none',[]);
+  const sources=[...new Set(found.filter(item=>item.rank===best).map(item=>item.name))];
+  return makeCover(best===2?'threeQuarters':'half',sources);
+}
+function coverFromPoint(cx,cy,target){ return coverBetween({x:cx,y:cy,id:null},target); }
+function coverText(cov){
+  if(!cov||!cov.acBonus)return '';
+  return cov.label+' +'+cov.acBonus+' ('+cov.sources.join(', ')+')';
+}
+function coverAimMode(spec){
+  if(!spec)return 'none';
+  if(spec.kind==='weapon'||spec.needsAttackRoll)return 'attack';
+  if(spec.usesSave&&spec.save==='dex')return 'dex';
+  return 'none';
+}
+
+function pointInArea(area,cx,cy,tx,ty){
+  if(!area)return false;
+  const dx=Math.abs(tx-(cx+0.5)), dy=Math.abs(ty-(cy+0.5));
+  if(area.side!=null||area.shape==='square'||area.shape==='cube'){
+    const half=num(area.side,20)/5/2;
+    return dx<=half+1e-9 && dy<=half+1e-9;
+  }
+  const r=num(area.radius,20)/5;
+  return Math.hypot(dx,dy)<=r+1e-9;
+}
+function areaLabel(area){
+  if(!area)return '';
+  if(area.side!=null||area.shape==='square'||area.shape==='cube')return 'куб '+num(area.side,20)+' фут.';
+  return 'радиус '+num(area.radius,20)+' фут.';
+}
+function areaTargets(area,cx,cy){
+  const all=[], hidden=[], affected=[];
+  state.combatants.forEach(t=>{
+    if(!alive(t))return;
+    if(!pointInArea(area,cx,cy,t.x+.5,t.y+.5))return;
+    all.push(t);
+    if(wallCoverFromPoint(cx+.5,cy+.5,t).level==='total')hidden.push(t);
+    else affected.push(t);
+  });
+  return {all,hidden,affected};
+}
+function spellColor(s){
+  const n=String(s&&s.name||'').toLowerCase();
+  if(s&&s.heal)return 'heal';
+  if(n.includes('паутин')||n.includes('web'))return 'web';
+  if(n.includes('огн')||n.includes('fire')||n.includes('пламен'))return 'fire';
+  return 'arcane';
+}
+
+/* ===== прицеливание ===== */
+function specForAim(c){
+  if(!aim||!c)return null;
+  if(aim.kind==='weapon'){
+    const w=c.weapons&&c.weapons[aim.index];
+    if(!w)return null;
+    const range=Math.max(0,num(w.range,5));
+    const ranged=range>5;
+    return {
+      kind:'weapon', targetKind:'creature', sideRule:'any', allowSelf:false, requireAlive:true,
+      range, title:w.name, subtitle:'Дальность '+range+' фут. · '+(ranged?'дальний бой':'ближний бой'),
+      atk:num(w.atk,0), dmg:w.dmg||'0', usesSave:false, save:null, area:null, heal:null,
+      needsAttackRoll:true, isRanged:ranged, color:ranged?'arrow':'melee', fx:ranged?'arrow':'melee',
+      actionLabel:'Атаковать', spell:null, source:w, slot:null, dc:null, desc:''
+    };
+  }
+  const s=c.spells&&c.spells[aim.index];
+  if(!s)return null;
+  const area=s.area||null;
+  const usesSave=!!s.save;
+  let targetKind='self', sideRule='any';
+  if(area)targetKind='area';
+  else if(s.heal)targetKind='creature';
+  else if(s.atk!=null||s.dmg||s.save)targetKind='creature';
+  if(s.heal)sideRule='ally';
+  else if(s.atk!=null||s.dmg||s.save)sideRule='enemy';
+  const range=s.range!=null?Math.max(0,num(s.range,60)):(s.heal?5:60);
+  const needsAttackRoll=s.atk!=null&&!usesSave&&!area;
+  const slot=spellSlot(c,s);
+  const bits=[spellIsCantrip(s)?'Заговор':'Ур. '+s.lvl,'дальность '+range+' фут.'];
+  if(area)bits.push(areaLabel(area));
+  return {
+    kind:'spell', targetKind, sideRule, allowSelf:!!s.heal, requireAlive:!s.heal,
+    range, title:s.name, subtitle:bits.join(' · '), atk:num(s.atk,0), dmg:s.dmg||null, usesSave,
+    save:s.save?String(s.save).toLowerCase():null, area, heal:s.heal||null, needsAttackRoll, isRanged:range>5,
+    color:spellColor(s), fx:'spell', actionLabel:'Сотворить', spell:s, source:s, slot, dc:num(c.spellDC,13), desc:s.desc||''
+  };
+}
+function cursorFromAim(){
+  if(!aim)return null;
+  if(aim.target)return aim.target;
+  if(aim.hover)return aim.hover;
+  return null;
+}
+function attackContextFor(c,t,spec){
+  const ctx={adv:false,dis:false,reasons:[],net:'normal',text:''};
+  if(hasCondition(t,'restrained')){ctx.adv=true;ctx.reasons.push('цель опутана');}
+  if(hasCondition(c,'restrained')){ctx.dis=true;ctx.reasons.push('вы опутаны');}
+  if(spec&&spec.isRanged&&hostileWithin5(c)){ctx.dis=true;ctx.reasons.push('враг в 5 футах');}
+  if(ctx.adv&&!ctx.dis)ctx.net='adv';
+  else if(ctx.dis&&!ctx.adv)ctx.net='dis';
+  if(ctx.adv&&ctx.dis)ctx.text='преимущество и помеха гасятся';
+  else if(ctx.adv)ctx.text='преимущество: '+ctx.reasons[0];
+  else if(ctx.dis)ctx.text='помеха: '+ctx.reasons.filter(r=>r!=='цель опутана').join(', ');
+  return ctx;
+}
+function hostileWithin5(c){
+  return state.combatants.some(t=>t.id!==c.id&&alive(t)&&t.side!==c.side&&dist(c,t)<=5);
+}
+
+function aimGeometry(){
+  const c=active(); const spec=specForAim(c);
+  if(!aim||!spec||!c)return null;
+  const g={
+    c,spec,cursor:null,token:null,pointCell:null,target:null,targetCell:null,dist:null,
+    inRange:true,blocked:false,blockingWall:null,lineClass:'ok',sideOk:true,aliveOk:true,
+    pointOk:true,selfOk:true,valid:false,reason:'',hasTarget:false,area:null,affected:[],
+    hidden:[],attackCtx:null,cover:null
+  };
+  if(spec.targetKind==='self'){
+    g.hasTarget=true; g.valid=true;
+    return g;
+  }
+  const cur=cursorFromAim();
+  if(!cur){ g.reason='Цель не выбрана'; return g; }
+  g.hasTarget=true; g.cursor=cur;
+  if(cur.type==='creature'){
+    const t=byId(cur.id); g.token=t;
+    if(!t){ g.reason='Цель не найдена'; return g; }
+    g.target={type:'creature',id:t.id};
+    g.targetCell={x:t.x,y:t.y};
+    g.dist=dist(c,t);
+    g.inRange=g.dist<=spec.range;
+    g.selfOk=t.id!==c.id||spec.allowSelf;
+    g.sideOk=spec.sideRule==='any'||(spec.sideRule==='ally'?t.side===c.side:t.side!==c.side);
+    g.aliveOk=spec.requireAlive?alive(t):true;
+    const wallCov=wallCoverForAttack(c,t);
+    g.wallCover=wallCov;
+    g.blocked=wallCov.level==='total';
+    g.blockingWall=g.blocked?firstBlockedWallForAttack(c,t):null;
+    g.cover=coverBetween(c,t);
+    if(!g.selfOk)g.reason='Нельзя выбрать себя целью';
+    else if(!g.aliveOk)g.reason='Цель без сознания';
+    else if(!g.sideOk)g.reason=spec.sideRule==='ally'?'Нужна цель-союзник':'Нужна цель-противник';
+    else if(g.blocked)g.reason='Линия перекрыта стеной';
+    else if(!g.inRange)g.reason='Цель вне дальности';
+    g.valid=g.selfOk&&g.aliveOk&&g.sideOk&&g.inRange&&!g.blocked;
+    g.lineClass=g.blocked?'bad':(g.valid?'ok':'warn');
+    if(spec.needsAttackRoll)g.attackCtx=attackContextFor(c,t,spec);
+    return g;
+  }
+  const x=cur.x, y=cur.y;
+  g.target={type:'point',x,y};
+  g.targetCell={x,y};
+  g.pointCell={x,y};
+  g.dist=distToPoint(c,x,y);
+  g.inRange=g.dist<=spec.range;
+  g.pointOk=x>=0&&y>=0&&x<COLS&&y<ROWS&&!isWall(x,y);
+  g.blocked=x>=0&&y>=0&&x<COLS&&y<ROWS&&!isWall(x,y)&&!canSeePointFromCombatant(c,x,y);
+  g.blockingWall=g.blocked?firstBlockedWallForPoint(c,x,y):null;
+  if(spec.area){
+    g.area=areaTargets(spec.area,x,y);
+    g.affected=g.area.affected.map(t=>t.id);
+    g.hidden=g.area.hidden.map(t=>t.id);
+  }
+  if(!(x>=0&&y>=0&&x<COLS&&y<ROWS))g.reason='Точка вне поля';
+  else if(!g.pointOk)g.reason='Точка внутри стены';
+  else if(g.blocked)g.reason='Линия перекрыта стеной';
+  else if(!g.inRange)g.reason='Точка вне дальности';
+  g.valid=g.pointOk&&g.inRange&&!g.blocked;
+  g.lineClass=g.blocked?'bad':(g.valid?'ok':'warn');
+  return g;
+}
+
+function aimBlockers(geom){
+  if(!geom)return ['Нет активного участника'];
+  const c=geom.c, spec=geom.spec, out=[];
+  if(!alive(c))out.push('Активный участник без сознания');
+  if(c.actions.action)out.push('Действие уже использовано');
+  if(spec.kind==='spell'){
+    if(spellIsCantrip(spec.spell)){}
+    else if(!spec.slot)out.push('Нет ячеек '+spec.spell.lvl+' уровня');
+    else if(spec.slot.used>=spec.slot.max)out.push('Ячейки '+spec.spell.lvl+' уровня закончились');
+  }
+  if(!geom.valid&&geom.reason)out.push(geom.reason);
+  if(spec.targetKind!=='self'&&aim&&!aim.target)out.push('Щёлкните по цели, чтобы выбрать её');
+  if(spec.needsAttackRoll&&aim&&aim.mode==='irl'){
+    const raw=String(aim.d20||'').trim();
+    if(!/^\d+$/.test(raw)||+raw<1||+raw>20)out.push('Введите результат d20 (1–20)');
+    const rawDmg=String(aim.dmg||'').trim();
+    if(rawDmg!==''&&(!/^\d+$/.test(rawDmg)||+rawDmg<0))out.push('Урон должен быть числом ≥ 0');
+  }
+  return out;
+}
+
+function aimRangeFrame(c,range){
+  const cells=Math.floor(range/5);
+  const x0=Math.max(0,c.x-cells), x1=Math.min(COLS-1,c.x+cells);
+  const y0=Math.max(0,c.y-cells), y1=Math.min(ROWS-1,c.y+cells);
+  return '<rect class="aim-range-frame" x="'+(x0*CELL)+'" y="'+(y0*CELL)+'" width="'+((x1-x0+1)*CELL)+'" height="'+((y1-y0+1)*CELL)+'" rx="10"></rect>';
+}
+function arrowHeadPolygon(x1,y1,x2,y2,size){
+  const ang=Math.atan2(y2-y1,x2-x1);
+  const bx=x2-Math.cos(ang)*size, by=y2-Math.sin(ang)*size;
+  const nx=Math.cos(ang+Math.PI/2)*size*.52, ny=Math.sin(ang+Math.PI/2)*size*.52;
+  return [x2,y2,bx+nx,by+ny,bx-nx,by-ny].map(v=>v.toFixed(1)).join(' ');
+}
+function aimSVG(g){
+  if(!g)return '';
+  const c=g.c, spec=g.spec;
+  let h='';
+  if(spec.targetKind!=='self'&&spec.range>0)h+=aimRangeFrame(c,spec.range);
+  if(!g.targetCell)return h;
+  const [sx,sy]=center(c.x,c.y);
+  const [tx,ty]=center(g.targetCell.x,g.targetCell.y);
+  const cls=g.lineClass;
+  const dx=tx-sx, dy=ty-sy;
+  const len=Math.hypot(dx,dy);
+  if(len>1){
+    h+='<line class="aim-line '+cls+'" x1="'+sx+'" y1="'+sy+'" x2="'+tx+'" y2="'+ty+'"></line>';
+    h+='<polygon class="aim-arrow '+cls+'" points="'+arrowHeadPolygon(sx,sy,tx,ty,12)+'"></polygon>';
+    h+='<circle class="aim-mark '+cls+'" cx="'+tx+'" cy="'+ty+'" r="'+Math.max(12,Math.min(19,len/3))+'"></circle>';
+  }
+  if(g.blockingWall){
+    const wx=g.blockingWall[0], wy=g.blockingWall[1];
+    h+='<rect class="aim-wallblock" x="'+(wx*CELL+1)+'" y="'+(wy*CELL+1)+'" width="'+(CELL-2)+'" height="'+(CELL-2)+'" rx="3"></rect>';
+    const cxw=wx*CELL+CELL/2, cyw=wy*CELL+CELL/2;
+    h+='<line class="aim-block-x" x1="'+(cxw-9)+'" y1="'+(cyw-9)+'" x2="'+(cxw+9)+'" y2="'+(cyw+9)+'"></line>'
+      +'<line class="aim-block-x" x1="'+(cxw-9)+'" y1="'+(cyw+9)+'" x2="'+(cxw+9)+'" y2="'+(cyw-9)+'"></line>';
+  }
+  if(spec.area&&g.pointCell){
+    const ax=tx, ay=ty;
+    if(spec.area.side!=null||spec.area.shape==='square'||spec.area.shape==='cube'){
+      const side=num(spec.area.side,20)/5*CELL;
+      h+='<rect class="aim-area '+cls+'" x="'+(ax-side/2)+'" y="'+(ay-side/2)+'" width="'+side+'" height="'+side+'" rx="4"></rect>';
+    }else{
+      const r=num(spec.area.radius,20)/5*CELL;
+      h+='<circle class="aim-area '+cls+'" cx="'+ax+'" cy="'+ay+'" r="'+r+'"></circle>';
+    }
+  }
+  let label='';
+  if(g.dist!=null)label+=g.dist+' фут.';
+  if(g.blocked)label+=' · стена';
+  else if(g.dist!=null&&!g.inRange)label+=' · вне дальности';
+  else if(g.cover&&g.cover.acBonus&&coverAimMode(spec)!=='none')label+=' · укрытие +'+g.cover.acBonus;
+  if(spec.targetKind==='area'&&g.area)label+=' · задето: '+g.area.affected.length;
+  if(spec.targetKind==='area'&&g.hidden&&g.hidden.length)label+=' · за стеной: '+g.hidden.length;
+  if(label){
+    const bw=label.length*6.2+16, bh=20;
+    let bx=Math.min(COLS*CELL-bw-2,Math.max(2,(sx+tx)/2-bw/2));
+    let by=Math.min(ROWS*CELL-bh-2,Math.max(2,(sy+ty)/2-28));
+    if(spec.area&&g.pointCell)by=Math.max(2,ty-(num(spec.area.radius,spec.area.side||20)/5*CELL+30));
+    h+='<rect class="aim-badge-bg '+cls+'" x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="3"></rect>'
+      +'<text class="aim-badge-tx" x="'+(bx+bw/2)+'" y="'+(by+14)+'" text-anchor="middle">'+esc(label)+'</text>';
+  }
+  return h;
+}
+
+function updateAimTokenClasses(g){
+  document.querySelectorAll('.token').forEach(el=>el.classList.remove('aim-valid','aim-chosen','aim-in-area'));
+  if(!g||!g.spec)return;
+  const c=g.c, spec=g.spec;
+  if(spec.targetKind==='area'){
+    if(g.area)g.area.affected.forEach(t=>{
+      const el=document.querySelector('.token[data-id="'+t.id+'"]'); if(el)el.classList.add('aim-in-area');
+    });
+    return;
+  }
+  if(spec.targetKind!=='creature')return;
+  state.combatants.forEach(t=>{
+    if(!t)return;
+    if(spec.requireAlive&&!alive(t))return;
+    if(!spec.allowSelf&&t.id===c.id)return;
+    if(spec.sideRule==='ally'&&t.side!==c.side)return;
+    if(spec.sideRule==='enemy'&&t.side===c.side)return;
+    if(dist(c,t)>spec.range)return;
+    if(wallCoverForAttack(c,t).level==='total')return;
+    const el=document.querySelector('.token[data-id="'+t.id+'"]'); if(el)el.classList.add('aim-valid');
+  });
+  if(g.cursor&&g.cursor.type==='creature'){
+    const el=document.querySelector('.token[data-id="'+g.cursor.id+'"]');
+    if(el)el.classList.add('aim-chosen');
+  }
+}
+
+function drawOverlay(){
+  const ov=$('overlay'); if(!ov)return;
+  const g=aim?aimGeometry():null;
+  ov.innerHTML=baseSVG()+(g?aimSVG(g):'');
+  updateAimTokenClasses(g);
+}
+function drawBase(){ const ov=$('overlay'); if(ov)ov.innerHTML=baseSVG(); updateAimTokenClasses(null); }
+
+function targetInfoHtml(g,blockers){
+  if(!g)return '';
+  const spec=g.spec;
+  if(spec.targetKind==='self'){
+    let h='<div class="aim-target-meta">'+(spec.desc?esc(spec.desc):'Заклинание не требует цели.')+'</div>';
+    h+='<span class="status-line status-ok">Цель не требуется</span>';
+    return h;
+  }
+  if(!g.cursor&&!g.hasTarget){
+    let h='<div class="aim-target-name">Цель не выбрана</div><div class="aim-target-meta">Наведите курсор на поле и щёлкните по цели</div>';
+    h+='<span class="status-line status-muted">Ожидание цели</span>';
+    return h;
+  }
+  if(!g.cursor&&g.hasTarget){
+    return '<div class="aim-target-name">Цель недоступна</div><span class="status-line status-bad">'+esc(g.reason||'Нет цели')+'</span>';
+  }
+  let name='', meta=[];
+  if(spec.targetKind==='area'&&g.pointCell){
+    name='Центр: клетка '+(g.pointCell.x+1)+','+(g.pointCell.y+1);
+    if(g.dist!=null)meta.push(g.dist+' фут. / '+spec.range+' фут.');
+    if(g.area){
+      meta.push('задето: '+g.area.affected.length);
+      if(g.area.hidden.length)meta.push('за стеной: '+g.area.hidden.length);
+    }
+  }else if(g.token){
+    name='Цель: '+g.token.name;
+    meta.push(g.dist+' фут. / '+spec.range+' фут.');
+    const baseAc=g.token.ac+(g.token.tempAc||0);
+    const coverMode=coverAimMode(spec);
+    if(coverMode==='attack'&&g.cover&&g.cover.acBonus)meta.push('КЗ '+(baseAc+g.cover.acBonus)+' ('+baseAc+' + '+g.cover.acBonus+' укрытие)');
+    else meta.push('КЗ '+baseAc);
+  }
+  if(spec.usesSave)meta.push('спас. '+(SAVE_GEN[spec.save]||spec.save)+' · СЛ '+spec.dc);
+  if(spec.heal)meta.push('лечение '+spec.heal);
+  if(spec.dmg&&!spec.usesSave)meta.push('урон '+spec.dmg);
+  let h='<div class="aim-target-name">'+esc(name)+' <span class="aim-target-meta">'+esc(meta.join(' · '))+'</span></div>';
+  const covMode=g.token?coverAimMode(spec):'none';
+  if(covMode!=='none'&&g.cover&&g.cover.acBonus){
+    h+='<span class="aim-cover">Укрытие: '+esc(g.cover.sources.join(', '))+' · +'+g.cover.acBonus+(covMode==='attack'?' к КЗ и спасброскам Ловкости':' к спасброскам Ловкости')+'</span>';
+  }
+  if(g.attackCtx&&g.attackCtx.text)h+='<span class="aim-context">Бросок: '+esc(g.attackCtx.text)+'</span>';
+  const extra=blockers.filter(b=>b!==g.reason&&b!=='Щёлкните по цели, чтобы выбрать её');
+  let cls='muted', text='';
+  if(g.hasTarget&&g.valid){cls='ok';text=(spec.targetKind==='area'?'Точка видна':'Линия видна')+(aim&&aim.target?' · можно применить':' · щёлкните, чтобы выбрать');}
+  else if(g.blocked){cls='bad';text=g.reason||'Линия перекрыта стеной';}
+  else if(g.reason){cls='warn';text=g.reason;}
+  if(text)h+='<span class="status-line status-'+cls+'">'+esc(text)+'</span>';
+  if(extra.length)h+='<span class="status-line status-warn">'+esc(extra.join(' · '))+'</span>';
+  return h;
+}
+function syncHudVisibility(){
+  const hud=$('fieldHud'); if(hud)hud.style.display=(aim||coverEdit)?'none':'';
+}
+function renderAimBar(){
+  const bar=$('aimBar'); if(!bar)return;
+  const moveLegend=$('moveLegend'), aimLegendEl=$('aimLegend');
+  if(moveLegend&&aimLegendEl){moveLegend.style.display=aim?'none':'';aimLegendEl.style.display=aim?'':'none';}
+  const c=active(); const spec=specForAim(c);
+  if(!aim||!spec){
+    bar.className='aim-bar'; bar.innerHTML=''; syncHudVisibility(); return;
+  }
+  const g=aimGeometry();
+  const blockers=aimBlockers(g);
+  let controls='';
+  if(spec.kind==='weapon'&&c.weapons.length>1){
+    controls+='<select aria-label="Оружие" title="Оружие" onchange="aimSwitchWeapon(this.value)">'+c.weapons.map((w,i)=>'<option value="'+i+'"'+(i===aim.index?' selected':'')+'>'+esc(w.name)+'</option>').join('')+'</select>';
+  }
+  if(spec.needsAttackRoll){
+    controls+='<select aria-label="Режим броска" title="Режим броска" onchange="aimSetMode(this.value)"><option value="system"'+(aim.mode==='system'?' selected':'')+'>Система (d20)</option><option value="irl"'+(aim.mode==='irl'?' selected':'')+'>Реальный кубик</option></select>';
+    if(aim.mode==='irl'&&aim.target){
+      controls+='<span class="aim-inputs"><label>d20 <input id="aimD20" type="number" min="1" max="20" value="'+esc(aim.d20)+'" placeholder="1–20" oninput="aimSetInput(\'d20\',this.value)"></label>'
+        +'<label>Урон <input id="aimDmg" type="number" min="0" value="'+esc(aim.dmg)+'" placeholder="авто" oninput="aimSetInput(\'dmg\',this.value)"></label></span>';
+    }
+  }else if(spec.usesSave){
+    controls+='<span class="aim-note">спасброски: авто</span>';
+  }
+  const statusClass=g?(g.hasTarget&&g.valid?'valid':(g.blocked?'blocked':'')):'';
+  const fireLabel=spec.kind==='weapon'?'Атаковать':'Сотворить';
+  bar.innerHTML='<div class="aim-head"><div class="aim-title-row"><span class="aim-kicker">Прицеливание</span>'
+    +'<span class="aim-title">'+esc(spec.title)+'</span><span class="aim-slot">'+(spec.kind==='spell'?esc(spellSlotText(c,spec.spell)):'')+'</span></div>'
+    +'<div class="aim-sub">'+esc(spec.subtitle)+'</div></div>'
+    +'<div class="aim-controls">'+controls
+    +'<div class="aim-target '+(statusClass||'')+'" id="aimTargetInfo">'+targetInfoHtml(g,blockers)+'</div>'
+    +'<button class="tbtn light" type="button" id="aimFire" onclick="aimFire()"'+ (blockers.length?' disabled title="'+esc(blockers[0])+'"':'') +'>'+fireLabel+'</button>'
+    +'<button class="tbtn" type="button" title="Отмена (Esc или правая кнопка мыши)" onclick="cancelAim()">Отмена</button></div>';
+  bar.className='aim-bar show';
+  syncHudVisibility();
+}
+function refreshAimControls(){
+  if(!aim)return;
+  const g=aimGeometry(); const blockers=aimBlockers(g);
+  const info=$('aimTargetInfo');
+  if(info){
+    info.innerHTML=targetInfoHtml(g,blockers);
+    info.className='aim-target '+(g&&g.hasTarget&&g.valid?'valid':(g&&g.blocked?'blocked':''));
+  }
+  const fire=$('aimFire');
+  if(fire){ fire.disabled=blockers.length>0; fire.title=blockers[0]||''; }
+}
+
+function renderCoverBar(){
+  const bar=$('coverBar'); if(!bar)return;
+  if(!coverEdit){ bar.className='cover-bar'; bar.innerHTML=''; syncHudVisibility(); return; }
+  const selected=coverTool==='erase'?'Убрать укрытие':(COVER_TYPES[coverTool].name+' · '+COVER_LEVELS[COVER_TYPES[coverTool].level].name);
+  const items=Object.keys(COVER_TYPES).map(k=>{
+    const def=COVER_TYPES[k], lev=COVER_LEVELS[def.level];
+    return '<button type="button" class="cover-tool '+(def.level==='threeQuarters'?'three':'half')+(coverTool===k?' on':'')+'" title="'+esc(def.name+' — '+lev.name+': +'+lev.acBonus+' к КЗ и спасброскам Ловкости')+'" onclick="selectCoverTool(\''+k+'\')">'+esc(def.name)+' <span class="cover-bonus">+'+lev.acBonus+'</span></button>';
+  }).join('');
+  bar.innerHTML='<div class="cover-head"><div class="cover-title-row"><span class="cover-kicker">Укрытия</span><span class="cover-title">'+esc(selected)+'</span></div>'
+    +'<div class="cover-sub">Клик по клетке — поставить или заменить · «Убрать» — удалить · Esc или ПКМ — выйти</div></div>'
+    +'<div class="cover-controls">'+items+'<button type="button" class="cover-tool erase'+(coverTool==='erase'?' on':'')+'" onclick="selectCoverTool(\'erase\')">Убрать</button></div>';
+  bar.className='cover-bar show';
+  syncHudVisibility();
+}
+function selectCoverTool(key){
+  if(key!=='erase'&&!COVER_TYPES[key])return;
+  coverTool=key; renderCoverBar();
+}
+function toggleCoverEdit(){
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  const opening=!coverEdit;
+  aim=null; wallEdit=false; coverEdit=opening;
+  renderAimBar(); renderCoverBar(); renderTop(); renderHud(); renderField();
+  toast(coverEdit?'Режим укрытий: выберите тип и щёлкните клетку':'Режим укрытий выключен');
+}
+function toggleCoverAt(x,y){
+  if(isWall(x,y)){toast('Здесь стена',true);return;}
+  if(state.combatants.some(c=>c.x===x&&c.y===y)){toast('Здесь стоит существо',true);return;}
+  const existing=coverAt(x,y);
+  if(coverTool==='erase'){
+    if(!existing){toast('Здесь нет укрытия',true);return;}
+    pushUndo();
+    state.covers=state.covers.filter(o=>!(o.x===x&&o.y===y));
+  }else{
+    const def=COVER_TYPES[coverTool]; if(!def)return;
+    if(existing&&existing.type===coverTool)return;
+    pushUndo();
+    if(existing)existing.type=coverTool;
+    else state.covers.push({x,y,type:coverTool});
+  }
+  save(); renderTop(); renderField();
+}
+
+function startAim(kind,index,preferTarget){
+  const c=active();
+  if(!c||!alive(c)){toast('Сейчас некому действовать',true);return;}
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  if(c.actions.action){toast('Действие уже использовано',true);return;}
+  if(kind==='weapon'){
+    if(!c.weapons||!c.weapons[index]){toast('Оружие не найдено',true);return;}
+  }else if(kind==='spell'){
+    const s=c.spells&&c.spells[index];
+    if(!s){toast('Заклинание не найдено',true);return;}
+    const reason=spellNotReadyReason(c,s);
+    if(reason){toast(reason,true);return;}
+  }else return;
+  aim={kind:kind,index:index,mode:'system',d20:'',dmg:'',target:null,hover:null};
+  const oldResult=$('resultPop'); if(oldResult)oldResult.className='result-pop';
+  if(preferTarget){
+    const t=byId(preferTarget);
+    if(t&&!(kind==='weapon'&&t.id===c.id))aim.target={type:'creature',id:t.id};
+  }
+  wallEdit=false; coverEdit=false;
+  renderTop();
+  renderAimBar();
+  renderCoverBar();
+  renderHud();
+  renderField();
+}
+function cancelAim(silent){
+  if(!aim)return;
+  aim=null;
+  renderAimBar();
+  renderHud();
+  renderField();
+  if(!silent)toast('Прицеливание отменено');
+}
+function aimSetMode(v){ if(!aim)return; aim.mode=v==='irl'?'irl':'system'; renderAimBar(); }
+function aimSwitchWeapon(v){
+  if(!aim||aim.kind!=='weapon')return;
+  const c=active(); const i=+v; if(!c.weapons[i])return;
+  aim.index=i; aim.d20=''; aim.dmg=''; renderAimBar(); drawOverlay();
+}
+function aimSetInput(key,value){ if(!aim||(key!=='d20'&&key!=='dmg'))return; aim[key]=String(value); refreshAimControls(); }
+function aimHoverCell(x,y){
+  if(!aim||aim.target)return;
+  const spec=specForAim(active()); if(!spec)return;
+  if(spec.targetKind==='area')aim.hover={type:'point',x,y};
+  else if(spec.targetKind==='creature'){
+    const t=state.combatants.find(t=>t.x===x&&t.y===y);
+    aim.hover=t?{type:'creature',id:t.id}:null;
+  }else aim.hover=null;
+  drawOverlay(); refreshAimControls();
+}
+function aimHoverToken(id){
+  if(!aim||aim.target)return;
+  const spec=specForAim(active()); if(!spec)return;
+  const t=byId(id); if(!t)return;
+  if(spec.targetKind==='area')aim.hover={type:'point',x:t.x,y:t.y};
+  else if(spec.targetKind==='creature')aim.hover={type:'creature',id:id};
+  else aim.hover=null;
+  drawOverlay(); refreshAimControls();
+}
+function aimPickToken(id){
+  const c=active(); const spec=specForAim(c); const t=byId(id);
+  if(!aim||!spec||!t)return;
+  let nextTarget;
+  if(spec.targetKind==='area'){
+    nextTarget={type:'point',x:t.x,y:t.y};
+  }else if(spec.targetKind==='creature'){
+    if(t.id===c.id&&!spec.allowSelf){toast('Нельзя выбрать самого себя целью',true);return;}
+    nextTarget={type:'creature',id:t.id};
+  }else return;
+  const changed=!aim.target||aim.target.type!==nextTarget.type||(nextTarget.type==='creature'?aim.target.id!==nextTarget.id:(aim.target.x!==nextTarget.x||aim.target.y!==nextTarget.y));
+  aim.target=nextTarget; aim.hover=null;
+  if(changed){aim.d20='';aim.dmg='';}
+  renderAimBar(); drawOverlay();
+}
+function aimPickCell(x,y){
+  const spec=specForAim(active()); if(!aim||!spec)return;
+  if(spec.targetKind==='area'){
+    const same=aim.target&&aim.target.type==='point'&&aim.target.x===x&&aim.target.y===y;
+    aim.target={type:'point',x,y}; aim.hover=null; if(!same){aim.d20='';aim.dmg='';}
+    renderAimBar(); drawOverlay(); return;
+  }
+  if(spec.targetKind==='creature'){
+    const t=state.combatants.find(t=>t.x===x&&t.y===y);
+    if(t)aimPickToken(t.id);
+    else toast('Щёлкните по существу, чтобы выбрать цель',true);
+  }
+}
+function tokenClick(id,ev){
+  if(ev)ev.stopPropagation();
+  if(aim){aimPickToken(id);return;}
+  openToken(id);
+}
+
+/* ===== результат броска ===== */
+function attackD20(ctx,mode,manual){
+  if(mode==='irl')return {d20:manual,text:'d20 '+manual+' (записано)',crit:manual===20};
+  if(ctx&&ctx.net!=='normal'){
+    const a=roll(20), b=roll(20);
+    const chosen=ctx.net==='adv'?Math.max(a,b):Math.min(a,b);
+    return {d20:chosen,text:'d20 '+a+' / '+b+' → '+chosen,crit:chosen===20};
+  }
+  const d=roll(20);
+  return {d20:d,text:'d20 '+d,crit:d===20};
+}
+
+function finishAimAction(shot,resultHtml,kind){
+  aim=null;
+  save();
+  renderAll();
+  if(shot)playShot(shot);
+  showResult(resultHtml,kind||'info');
+}
+
+function resolveAttackAction(g){
+  const c=g.c, t=g.token, spec=g.spec;
+  const mode=aim.mode;
+  const irl=mode==='irl';
+  const manual=irl?parseInt(aim.d20,10):null;
+  const rr=attackD20(g.attackCtx,mode,manual);
+  const cover=coverBetween(c,t);
+  const baseAc=t.ac+(t.tempAc||0);
+  const ac=baseAc+cover.acBonus;
+  const total=rr.d20+num(spec.atk,0);
+  const hit=rr.d20===20||(rr.d20!==1&&total>=ac);
+  const crit=rr.d20===20;
+  const tag=irl?'<span class="irl">[ИРЛ]</span> ':'';
+  const ctxText=g.attackCtx&&g.attackCtx.text?(' · '+esc(g.attackCtx.text)):'';
+  c.actions.action=true;
+  let dmg=0, dmgDetail='';
+  if(hit){
+    const manualDmg=irl&&String(aim.dmg||'').trim()!==''?parseInt(aim.dmg,10):null;
+    if(manualDmg!=null){dmg=manualDmg;dmgDetail='записано '+dmg;}
+    else{const r=dice(spec.dmg||'0',crit);dmg=r.total;dmgDetail=r.detail;}
+    t.hp=Math.max(0,t.hp-dmg);
+  }
+  const killed=hit&&!alive(t);
+  const label=spec.kind==='weapon'?'атакует':'творит '+esc(spec.spell.name)+' по';
+  const coverLog=cover.acBonus?(' ('+baseAc+' + '+cover.acBonus+' укрытие: '+esc(cover.sources.join(', '))+')'):'';
+  let logHtml=tag+'<b>'+esc(c.name)+'</b> '+label+' '+esc(t.name)+': '+total+' против КЗ '+ac+coverLog+' — ';
+  if(hit){
+    logHtml+='<span class="hit">'+dmg+' урона</span>'+(crit?' <b>(крит!)</b>':'')+(dmgDetail?' ('+esc(dmgDetail)+')':'');
+  }else{
+    logHtml+='<span class="miss">промах</span>';
+  }
+  if(killed)logHtml+='<br><b>'+esc(t.name)+'</b> повержен!';
+  log(logHtml);
+  const coverRes=cover.acBonus?' <span class="res-cover">('+baseAc+' + '+cover.acBonus+' укрытие)</span>':'';
+  const resultHtml='<div class="res-title">'+(hit?'<span class="hit">ПОПАДАНИЕ</span>':'<span class="miss">ПРОМАХ</span>')+' · '+esc(t.name)+'</div>'
+    +'<div class="res-line">'+rr.text+' + '+num(spec.atk,0)+' = <b>'+total+'</b> против КЗ <b>'+ac+'</b>'+coverRes
+    +(hit?(' · <span class="hit">'+dmg+' урона</span>'+(crit?' (крит)':'')):'')+'</div>'
+    +(cover.acBonus?'<div class="res-sub res-cover-line">Укрытие: '+esc(cover.sources.join(', '))+' (+'+cover.acBonus+' к КЗ)</div>':'')
+    +(hit&&dmgDetail?'<div class="res-sub">Урон: '+esc(dmgDetail)+'</div>':'')
+    +(g.attackCtx&&g.attackCtx.text?'<div class="res-sub">Бросок: '+esc(g.attackCtx.text)+'</div>':'');
+  if(spec.kind==='spell')consumeSpellSlot(c,spec.spell);
+  const shot={
+    from:{x:c.x,y:c.y}, to:{x:t.x,y:t.y},
+    type:spec.kind==='weapon'?spec.fx:'spell',
+    color:spec.color
+  };
+  finishAimAction(shot,resultHtml,hit?'ok':'bad');
+}
+
+function resolveHealAction(g){
+  const c=g.c, t=g.token, spec=g.spec, s=spec.spell;
+  if(!t)return;
+  const r=dice(s.heal);
+  const before=t.hp;
+  t.hp=Math.min(t.hpMax,t.hp+r.total);
+  const actual=t.hp-before;
+  c.actions.action=true;
+  consumeSpellSlot(c,s);
+  const killedBefore=before<=0;
+  log('<b>'+esc(c.name)+'</b> творит '+esc(s.name)+' на '+esc(t.name)+': <span class="heal">+'+actual+' хитов</span> (бросок '+r.total+').'+(killedBefore&&alive(t)?' <b>'+esc(t.name)+'</b> снова в сознании.':''));
+  const resultHtml='<div class="res-title"><span class="heal">ЛЕЧЕНИЕ</span> · '+esc(t.name)+'</div>'
+    +'<div class="res-line">'+esc(s.name)+' · брошено '+esc(r.detail)+' · <b>+'+actual+' хитов</b></div>'
+    +'<div class="res-sub">Хиты: '+t.hp+' / '+t.hpMax+'</div>';
+  const shot={from:{x:c.x,y:c.y},to:{x:t.x,y:t.y},type:'spell',color:'heal'};
+  finishAimAction(shot,resultHtml,'ok');
+}
+
+function resolveSaveAction(g){
+  const c=g.c, spec=g.spec, s=spec.spell;
+  const dc=spec.dc;
+  const ability=spec.save;
+  let targets=[];
+  if(spec.targetKind==='area')targets=(g.area?g.area.affected.slice():[]);
+  else if(g.token)targets=[g.token];
+  const dmgRoll=s.dmg?dice(s.dmg):null;
+  const lines=[], summary=[];
+  const coverOrigin=spec.targetKind==='area'&&g.targetCell?{x:g.targetCell.x,y:g.targetCell.y,id:null}:c;
+  let anyEffect=false, anyCondition=false;
+  targets.forEach(t=>{
+    const cov=coverBetween(coverOrigin,t);
+    const coverBonus=ability==='dex'?cov.dexBonus:0;
+    const sv=rollSave(t,ability,dc,coverBonus);
+    const success=sv.success;
+    let dmg=0;
+    if(dmgRoll)dmg=success?(s.half?Math.floor(dmgRoll.total/2):0):dmgRoll.total;
+    let cond=false;
+    if(!success&&s.effect)cond=addCondition(t,s.effect);
+    if(dmg>0){t.hp=Math.max(0,t.hp-dmg);anyEffect=true;}
+    if(cond){anyEffect=true;anyCondition=true;}
+    let saveTx='спасбросок '+esc(SAVE_GEN[ability]||ability)+' '+esc(sv.text)+(sv.bonus>=0?' + ':' − ')+Math.abs(sv.bonus);
+    if(sv.coverBonus>0)saveTx+=' + '+sv.coverBonus+' укрытие';
+    saveTx+=' = '+sv.total+' против СЛ '+dc+' — '+(success?'успех':'провал');
+    let eff='';
+    if(dmg>0)eff+=', '+dmg+' урона';
+    if(cond)eff+=', '+esc(conditionName(s.effect));
+    if(!dmg&&!cond)eff+=(success?', без эффекта':', без урона');
+    lines.push('<b>'+esc(t.name)+'</b>: '+saveTx+eff+'.'+(t.hp===0?' <b>Повержен!</b>':''));
+    summary.push('<b>'+esc(t.name)+'</b>: '+(success?'успех':'провал')+(sv.coverBonus>0?', укрытие +'+sv.coverBonus:'')+(dmg>0?', '+dmg+' урона':'')+(cond?', '+esc(conditionName(s.effect)):''));
+  });
+  c.actions.action=true;
+  consumeSpellSlot(c,s);
+  const dmgTitle=dmgRoll?dmgRoll.total+' урона':(s.effect?'эффект «'+conditionName(s.effect)+'»':'без урона');
+  let logHtml='<b>'+esc(c.name)+'</b> творит '+esc(s.name)+' (СЛ '+dc+', спасбросок '+(SAVE_GEN[ability]||ability)+', '+dmgTitle+').';
+  if(lines.length)logHtml+='<br>'+lines.join('<br>');
+  else logHtml+=' В зоне нет целей.';
+  log(logHtml);
+  let resultHtml='<div class="res-title">'+esc(s.name)+(anyCondition?' · '+esc(conditionName(s.effect)):'')+'</div>'
+    +'<div class="res-line">СЛ '+dc+' · спасбросок '+esc(SAVE_GEN[ability]||ability)+(dmgRoll?' · урон '+esc(s.dmg)+' (брошено '+dmgRoll.total+')':'')+'</div>';
+  if(summary.length)resultHtml+='<div class="res-sub">'+summary.join('<br>')+'</div>';
+  else resultHtml+='<div class="res-sub">В зоне нет целей.</div>';
+  const shot={from:{x:c.x,y:c.y},to:g.targetCell?{x:g.targetCell.x,y:g.targetCell.y}:{x:c.x,y:c.y},type:'spell',color:spec.color};
+  finishAimAction(shot,resultHtml,anyEffect?'ok':'info');
+}
+
+function resolveAutoDamageAction(g){
+  const c=g.c, t=g.token, spec=g.spec, s=spec.spell;
+  const r=dice(spec.dmg||'0');
+  if(t)t.hp=Math.max(0,t.hp-r.total);
+  c.actions.action=true;
+  consumeSpellSlot(c,s);
+  log('<b>'+esc(c.name)+'</b> творит '+esc(s.name)+(t?' по '+esc(t.name):'')+': <span class="hit">'+r.total+' урона</span> ('+esc(r.detail)+').'+(t&&!alive(t)?' <b>'+esc(t.name)+'</b> повержен!':''));
+  const resultHtml='<div class="res-title">'+esc(s.name)+'</div><div class="res-line">'+(t?esc(t.name)+' получает ':'')+'<span class="hit">'+r.total+' урона</span></div><div class="res-sub">Бросок: '+esc(r.detail)+'</div>';
+  const shot={from:{x:c.x,y:c.y},to:t?{x:t.x,y:t.y}:{x:c.x,y:c.y},type:'spell',color:spec.color};
+  finishAimAction(shot,resultHtml,'ok');
+}
+
+function resolveUtilityAction(g){
+  const c=g.c, spec=g.spec, s=spec.spell;
+  c.actions.action=true;
+  consumeSpellSlot(c,s);
+  log('<b>'+esc(c.name)+'</b> творит '+esc(s.name)+'.'+(spec.desc?' '+esc(spec.desc):''));
+  const resultHtml='<div class="res-title">'+esc(s.name)+'</div><div class="res-line">'+esc(spec.desc||'Заклинание применено.')+'</div>';
+  finishAimAction(null,resultHtml,'info');
+}
+
+function aimFire(){
+  if(!aim){
+    toast('Сначала выберите оружие или заклинание',true);return;
+  }
+  const g=aimGeometry(); const spec=g&&g.spec;
+  if(!g||!spec){toast('Нет цели',true);return;}
+  const blockers=aimBlockers(g);
+  if(blockers.length){toast(blockers[0],true);refreshAimControls();return;}
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  if(spec.kind==='weapon'||spec.needsAttackRoll){resolveAttackAction(g);return;}
+  if(spec.heal){resolveHealAction(g);return;}
+  if(spec.usesSave){resolveSaveAction(g);return;}
+  if(spec.targetKind==='creature'&&spec.dmg){resolveAutoDamageAction(g);return;}
+  resolveUtilityAction(g);
+}
+
+function playShot(shot){
+  if(!shot)return;
+  const field=$('field'), ov=$('overlay');
+  if(!field||!ov)return;
+  animating=true;
+  const [x1,y1]=center(shot.from.x,shot.from.y);
+  const [x2,y2]=center(shot.to.x,shot.to.y);
+  const len=Math.hypot(x2-x1,y2-y1);
+  let trail=null;
+  if(len>1){
+    trail=document.createElementNS('http://www.w3.org/2000/svg','line');
+    trail.setAttribute('x1',x1); trail.setAttribute('y1',y1);
+    trail.setAttribute('x2',x2); trail.setAttribute('y2',y2);
+    trail.setAttribute('class','shot-trail '+shot.color);
+    trail.style.strokeDasharray=String(len);
+    trail.style.strokeDashoffset=String(len);
+    trail.style.transition='stroke-dashoffset .4s linear';
+    ov.appendChild(trail);
+    requestAnimationFrame(()=>{ if(trail)trail.style.strokeDashoffset='0'; });
+  }
+  const p=document.createElement('div');
+  p.className='projectile '+shot.color;
+  p.style.left=x1+'px'; p.style.top=y1+'px';
+  if(shot.color==='arrow')p.style.transform='translate(-50%,-50%) rotate('+Math.atan2(y2-y1,x2-x1)+'rad)';
+  field.appendChild(p);
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      p.style.left=x2+'px'; p.style.top=y2+'px';
+    });
+  });
+  setTimeout(()=>{
+    const imp=document.createElement('div');
+    imp.className='impact '+shot.color;
+    imp.style.left=x2+'px'; imp.style.top=y2+'px';
+    field.appendChild(imp);
+    setTimeout(()=>{imp.remove();},620);
+  },420);
+  setTimeout(()=>{
+    p.remove();
+    if(trail)trail.remove();
+    animating=false;
+  },980);
+}
+
+/* ===== движение ===== */
+const DIRS=[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+function cornerBlocked(x,y,dx,dy){
+  if(!(dx&&dy))return false;
+  return isWall(x+dx,y)&&isWall(x,y+dy);
+}
+function blockedCornerMarks(){
+  const marks=new Map();
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    if(isWall(x,y)||isCoverCell(x,y)||occupied(x,y))continue;
+    for(let d=0;d<4;d++){
+      const dx=DIRS[d][0], dy=DIRS[d][1], nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      if(isWall(nx,ny)||isCoverCell(nx,ny)||occupied(nx,ny))continue;
+      if(!cornerBlocked(x,y,dx,dy))continue;
+      const mx=(x+.5+dx*.5)*CELL, my=(y+.5+dy*.5)*CELL;
+      const key=mx+','+my;
+      if(!marks.has(key))marks.set(key,{x:mx,y:my});
+    }
+  }
+  return [...marks.values()];
+}
+function findPath(c,tx,ty){
+  const budget=remain(c);
+  if(budget<5||!alive(c))return null;
+  if(tx===c.x&&ty===c.y)return null;
+  if(isWall(tx,ty)||isCoverCell(tx,ty)||occupied(tx,ty))return null;
+  const N=COLS*ROWS*9*2;
+  const feet=new Int32Array(N).fill(1e9);
+  const turns=new Int32Array(N).fill(1e9);
+  const par=new Int32Array(N).fill(-1);
+  const key=(x,y,d,p)=>((y*COLS+x)*9+d)*2+p;
+  const cmp=(a,b)=>(feet[a]-feet[b])||(turns[a]-turns[b])||(a-b);
+  const heap=[];
+  const push=k=>{heap.push(k);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(cmp(heap[i],heap[p])<0){const t=heap[i];heap[i]=heap[p];heap[p]=t;i=p;}else break;}};
+  const pop=()=>{const top=heap[0];const last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&cmp(heap[l],heap[m])<0)m=l;if(r<heap.length&&cmp(heap[r],heap[m])<0)m=r;if(m===i)break;const t=heap[i];heap[i]=heap[m];heap[m]=t;i=m;}}return top;};
+  const sk=key(c.x,c.y,8,0); feet[sk]=0; turns[sk]=0; push(sk);
+  let goal=-1;
+  while(heap.length){
+    const k=pop();
+    const p=k%2, rest=(k-p)/2, d=rest%9, cell=(rest-d)/9, x=cell%COLS, y=(cell-x)/COLS;
+    if(x===tx&&y===ty){goal=k;break;}
+    for(let nd=0;nd<8;nd++){
+      const dx=DIRS[nd][0], dy=DIRS[nd][1];
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
+      if(isWall(nx,ny)||isCoverCell(nx,ny)||occupied(nx,ny))continue;
+      if(cornerBlocked(x,y,dx,dy))continue;
+      const diag=!!(dx&&dy);
+      const step=diag?(p===0?5:10):5;
+      const nf=feet[k]+step;
+      if(nf>budget)continue;
+      const np=diag?1-p:p;
+      const nt=turns[k]+((d!==8&&d!==nd)?1:0);
+      const nk=key(nx,ny,nd,np);
+      if(nf<feet[nk]||(nf===feet[nk]&&nt<turns[nk])){feet[nk]=nf;turns[nk]=nt;par[nk]=k;push(nk);}
+    }
+  }
+  if(goal<0)return null;
+  const chain=[]; let k=goal;
+  while(k>=0){const p=k%2,rest=(k-p)/2,d=rest%9,cell=(rest-d)/9;chain.push({x:cell%COLS,y:(cell-cell%COLS)/COLS,d,p});k=par[k];}
+  chain.reverse();
+  const path=[], cum=[], diagFlags=[];
+  let acc=0, diagCount=0;
+  for(let i=0;i<chain.length;i++){
+    path.push([chain[i].x,chain[i].y]);
+    if(i>0){
+      const dx=chain[i].x-chain[i-1].x, dy=chain[i].y-chain[i-1].y;
+      const diag=!!(dx&&dy);
+      acc+=diag?(chain[i-1].p===0?5:10):5;
+      if(diag)diagCount++;
+      diagFlags.push(diag);
+    }
+    cum.push(acc);
+  }
+  return {path, cum, diagFlags, feet:acc, diag:diagCount, straight:(path.length-1)-diagCount};
+}
+function center(x,y){ return [x*CELL+CELL/2, y*CELL+CELL/2]; }
+
+function renderHud(){
+  const c=active();
+  if(!c){
+    $('hudRemain').textContent='0';
+    $('hudName').textContent='Нет активного участника';
+    $('hudBar').style.width='0%';
+    $('undoMoveBtn').disabled=true;
+    return;
+  }
+  $('hudRemain').textContent=remain(c);
+  $('hudName').textContent='Ход: '+c.name+' · лимит '+effectiveSpeed(c)+' фут.'+(hasCondition(c,'restrained')?' · опутан':'');
+  const sp=effectiveSpeed(c);
+  $('hudBar').style.width=(sp?Math.min(100,remain(c)/sp*100):0)+'%';
+  $('undoMoveBtn').disabled=(c.moved===0)||!!aim;
+}
+function baseSVG(){
+  const c=active(); let h='';
+  if(c&&alive(c)&&remain(c)>0&&!aim){
+    const [cx,cy]=center(c.x,c.y);
+    h+='<circle class="range-ring" cx="'+cx+'" cy="'+cy+'" r="'+(remain(c)/5*CELL+CELL/2)+'"></circle>';
+  }
+  if(blockView&&c){
+    blockedCornerMarks().forEach(m=>{
+      const mx=m.x, my=m.y;
+      h+='<circle class="blocked-x-bg" cx="'+mx+'" cy="'+my+'" r="12"></circle>';
+      h+='<line class="blocked-x" x1="'+(mx-7)+'" y1="'+(my-7)+'" x2="'+(mx+7)+'" y2="'+(my+7)+'"></line>';
+      h+='<line class="blocked-x" x1="'+(mx-7)+'" y1="'+(my+7)+'" x2="'+(mx+7)+'" y2="'+(my-7)+'"></line>';
+    });
+  }
+  return h;
+}
+function routeSVG(res,x,y){
+  const pts=res.path.map(p=>center(p[0],p[1]).join(',')).join(' ');
+  const [ex,ey]=center(x,y);
+  let h='<polyline class="route-line" points="'+pts+'"></polyline>';
+  for(let i=1;i<res.path.length;i++){
+    const [px,py]=center(res.path[i][0],res.path[i][1]);
+    h+='<circle class="route-dot'+(res.diagFlags[i-1]?' diag':'')+'" cx="'+px+'" cy="'+py+'" r="3"></circle>';
+    if(i<res.path.length-1){
+      const w=String(res.cum[i]).length*6+10;
+      h+='<rect class="cost-bg" x="'+(px-w/2)+'" y="'+(py-24)+'" width="'+w+'" height="14" rx="2"></rect>'
+        +'<text class="cost-tx" x="'+px+'" y="'+(py-14)+'" text-anchor="middle">'+res.cum[i]+'</text>';
+    }
+  }
+  h+='<circle class="route-end" cx="'+ex+'" cy="'+ey+'" r="12"></circle>';
+  const label=res.feet+' фут. · ↗'+res.diag+' →'+res.straight;
+  const bw=label.length*6+14, bh=18;
+  const bx=Math.min(COLS*CELL-bw-2,Math.max(2,ex-bw/2)), by=Math.max(2,ey-34);
+  h+='<rect class="badge-bg" x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'"></rect><text class="badge-tx" x="'+(bx+bw/2)+'" y="'+(by+13)+'" text-anchor="middle">'+label+'</text>';
+  return h;
+}
+function renderField(){
+  const f=$('field'); f.style.width=COLS*CELL+'px'; f.style.height=ROWS*CELL+'px';
+  const c=active();
+  f.classList.toggle('aiming',!!aim);
+  f.classList.toggle('cover-editing',!!coverEdit);
+  let h='';
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const wall=isWall(x,y);
+    const cov=coverAt(x,y);
+    let cls='cell '+(wall?'wall':(cov?'cover cover-'+COVER_TYPES[cov.type].level:'free'));
+    if(wallEdit||coverEdit)cls+=' edit';
+    let covTitle='', covMark='';
+    if(cov){
+      const def=COVER_TYPES[cov.type]||COVER_TYPES.table, lev=COVER_LEVELS[def.level];
+      covTitle=' title="'+esc(def.name+' — '+lev.name+': +'+lev.acBonus+' к КЗ и спасброскам Ловкости')+'"';
+      covMark='<span class="cover-mark"><span class="cover-mark-name">'+esc(def.short||def.name)+'</span><span class="cover-mark-bonus">+'+lev.acBonus+'</span></span>';
+    }
+    h+='<div class="'+cls+'" style="left:'+(x*CELL)+'px;top:'+(y*CELL)+'px;width:'+CELL+'px;height:'+CELL+'px"'+covTitle+' onmouseenter="previewCell('+x+','+y+')" onclick="cellClick('+x+','+y+')">'+covMark+'</div>';
+  }
+  h+='<svg id="overlay" width="'+(COLS*CELL)+'" height="'+(ROWS*CELL)+'" viewBox="0 0 '+(COLS*CELL)+' '+(ROWS*CELL)+'"></svg>';
+  state.combatants.forEach(t=>{
+    const cur=c&&t.id===c.id;
+    h+='<div class="token '+t.side+(cur?' current':'')+(alive(t)?'':' dead')+(t.conditions.length?' cond':'')+'" data-id="'+t.id+'" title="'+esc(t.name)+(t.conditions.length?' · '+esc(t.conditions.map(conditionName).join(', ')):'')+'" style="left:'+(t.x*CELL)+'px;top:'+(t.y*CELL)+'px;border-color:'+hpColor(t)+'" onmouseenter="aimHoverToken(\''+t.id+'\')" onclick="tokenClick(\''+t.id+'\',event)">'
+      +esc(t.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())
+      +'<span class="t-name">'+esc(t.name)+'</span></div>';
+  });
+  f.innerHTML=h;
+  f.onmouseleave=clearPreview;
+  f.oncontextmenu=function(e){
+    if(aim){e.preventDefault();cancelAim();}
+    else if(coverEdit){e.preventDefault();toggleCoverEdit();}
+  };
+  drawOverlay();
+}
+function previewCell(x,y){
+  if(animating||wallEdit||coverEdit)return;
+  if(aim){aimHoverCell(x,y);return;}
+  const c=active(); const ov=$('overlay'); if(!ov)return;
+  if(!c||!alive(c)){ drawBase(); return; }
+  const res=findPath(c,x,y);
+  ov.innerHTML=baseSVG()+((res&&res.path.length>=2)?routeSVG(res,x,y):'');
+}
+function clearPreview(){
+  if(aim){
+    if(!aim.target&&aim.hover){aim.hover=null;drawOverlay();refreshAimControls();}
+    return;
+  }
+  drawBase();
+}
+function cellClick(x,y){
+  if(wallEdit){toggleWall(x,y);return;}
+  if(coverEdit){toggleCoverAt(x,y);return;}
+  if(aim){aimPickCell(x,y);return;}
+  commitCell(x,y);
+}
+function toggleWall(x,y){
+  if(state.combatants.some(c=>c.x===x&&c.y===y)){toast('Здесь стоит существо',true);return;}
+  if(!isWall(x,y)&&coverAt(x,y)){toast('Здесь укрытие — сначала уберите его',true);return;}
+  pushUndo();
+  if(isWall(x,y))state.walls=state.walls.filter(w=>!(w[0]===x&&w[1]===y));
+  else state.walls.push([x,y]);
+  save(); renderTop(); renderField();
+}
+function toggleWallEdit(){
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  const opening=!wallEdit;
+  aim=null; coverEdit=false;
+  wallEdit=opening;
+  if(wallEdit)blockView=false;
+  renderAimBar(); renderCoverBar(); renderTop(); renderHud(); renderField();
+  toast(wallEdit?'Режим стен: клик ставит/убирает стену':'Режим стен выключен');
+}
+function toggleBlockView(){
+  blockView=!blockView;
+  if(blockView&&wallEdit){wallEdit=false;}
+  renderTop(); renderField();
+  if(blockView){
+    const n=blockedCornerMarks().length;
+    toast(n?('Закрытых углов: '+n+'. Красные крестики — запрещённые диагонали.'):'Закрытых углов нет: на этой карте диагональ между стенами нигде не перекрывается.');
+  }
+}
+function commitCell(x,y){
+  if(animating)return;
+  const c=active(); if(!c||!alive(c))return;
+  const res=findPath(c,x,y);
+  if(!res||res.path.length<2)return;
+  animating=true; drawBase();
+  const tok=document.querySelector('.token[data-id="'+c.id+'"]');
+  let i=1;
+  const step=()=>{
+    if(i>=res.path.length){
+      c.x=x;c.y=y;c.moved+=res.feet;
+      log('<b>'+esc(c.name)+'</b> проходит '+res.feet+' фут. (диагоналей '+res.diag+', прямых '+res.straight+'); осталось '+remain(c)+' фут.');
+      animating=false; save(); renderAll(); return;
+    }
+    const [px,py]=res.path[i];
+    if(tok){tok.style.left=px*CELL+'px';tok.style.top=py*CELL+'px';}
+    i++; setTimeout(step,120);
+  };
+  step();
+}
+function undoMove(){
+  const c=active(); if(!c||c.moved===0)return;
+  c.x=c.startX;c.y=c.startY;c.moved=0;
+  log('<b>'+esc(c.name)+'</b> отменяет перемещение этого хода.');
+  save(); renderAll();
+}
+
+/* ===== существа, состояния, ходы ===== */
+function openToken(id){
+  targetId=id; const t=byId(id); const c=active();
+  if(!t)return;
+  $('tmName').textContent=t.name;
+  $('tmDesc').textContent=(t.side==='ally'?'Союзник':'Враг')+(alive(t)?'':' · без сознания');
+  $('tmHp').textContent=t.hp+' / '+t.hpMax;
+  $('tmAc').textContent=(t.ac+(t.tempAc||0))+' / '+t.init;
+  $('tmSpeed').textContent=effectiveSpeed(t)+' фут.'+(hasCondition(t,'restrained')?' (опутан)':'');
+  $('tmDist').textContent=(c&&c.id!==t.id)?dist(c,t)+' фут.':'—';
+  if(c&&c.id!==t.id){
+    const cov=coverBetween(c,t);
+    $('tmCover').textContent=cov.level==='total'?'Полное укрытие':(cov.acBonus?cov.label+' +'+cov.acBonus+' · '+cov.sources.join(', '):'Нет');
+  }else $('tmCover').textContent='—';
+  $('tmSaves').textContent=Object.keys(SAVE_SHORT).map(k=>SAVE_SHORT[k]+' '+signed(num(t.saves&&t.saves[k],0))).join(' · ');
+  const attackBtn=$('tmAttack');
+  const canAttack=!!(c&&c.id!==t.id&&alive(c)&&alive(t)&&c.weapons&&c.weapons.length);
+  attackBtn.disabled=!canAttack;
+  attackBtn.title=!c?'Нет активного участника':(c.id===t.id?'Нельзя атаковать себя':(!alive(t)?'Цель без сознания':(!alive(c)?'Атакующий без сознания':(c.weapons&&c.weapons.length?'':'Нет оружия'))));
+  renderTokenConditions(t);
+  $('tokenModal').classList.add('show');
+}
+function closeToken(){ $('tokenModal').classList.remove('show'); targetId=null; }
+function renderTokenConditions(t){
+  const box=$('tmConds'); if(!box||!t)return;
+  box.innerHTML=Object.keys(CONDITIONS).map(k=>'<button type="button" class="cond-chip'+(hasCondition(t,k)?' on':'')+'" title="'+esc(CONDITIONS[k].hint)+'" onclick="toggleCondition(\''+k+'\')">'+esc(CONDITIONS[k].name)+'</button>').join('');
+}
+function toggleCondition(key){
+  const t=byId(targetId); if(!t||!CONDITIONS[key])return;
+  if(hasCondition(t,key)){removeCondition(t,key);log('<b>'+esc(t.name)+'</b>: состояние «'+esc(conditionName(key))+'» снято.');}
+  else {addCondition(t,key);log('<b>'+esc(t.name)+'</b>: состояние «'+esc(conditionName(key))+'».');}
+  save(); renderAll();
+  if($('tokenModal').classList.contains('show'))renderTokenConditions(t);
+}
+function applyDelta(sign){
+  const t=byId(targetId); if(!t)return;
+  const v=Math.abs(parseInt($('tmDelta').value,10)||0);
+  if(!v)return;
+  if(sign<0){ t.hp=Math.max(0,t.hp-v); log('<b>'+esc(t.name)+'</b> получает '+v+' урона.'); if(!alive(t))log('<b>'+esc(t.name)+'</b> повержен!'); }
+  else { const before=t.hp; t.hp=Math.min(t.hpMax,t.hp+v); log('<span class="heal">'+esc(t.name)+' восстановлен на '+(t.hp-before)+' хитов.</span>'); }
+  $('tmHp').textContent=t.hp+' / '+t.hpMax;
+  save(); renderAll();
+}
+function removeTarget(){
+  const t=byId(targetId); if(!t)return;
+  pushUndo();
+  const id=targetId;
+  const oldOrder=order();
+  const activeId=oldOrder[state.turnIndex]?oldOrder[state.turnIndex].id:null;
+  const oldIndex=state.turnIndex;
+  state.combatants=state.combatants.filter(c=>c.id!==id);
+  const o=order();
+  if(activeId===id){
+    let nextIndex=0;
+    for(let k=1;k<=oldOrder.length;k++){
+      const cand=oldOrder[(oldIndex+k)%oldOrder.length];
+      if(!cand||cand.id===id)continue;
+      const ni=o.findIndex(c=>c.id===cand.id);
+      if(ni>=0&&alive(cand)){nextIndex=ni;break;}
+    }
+    state.turnIndex=nextIndex;
+  }else{
+    const ai=o.findIndex(c=>c.id===activeId);
+    state.turnIndex=ai>=0?ai:0;
+  }
+  closeToken(); if(aim)aim=null;
+  log('<b>'+esc(t.name)+'</b> убран из боя.');
+  save(); renderAll(); toast('Существо убрано',false,doUndo);
+}
+function openAdd(){ $('addModal').classList.add('show'); }
+function closeAdd(){ $('addModal').classList.remove('show'); }
+function submitAdd(e){
+  e.preventDefault();
+  const currentId=active()?active().id:null;
+  let x,y,tries=0;
+  do{ x=Math.floor(Math.random()*COLS); y=Math.floor(Math.random()*ROWS); tries++; }while((isWall(x,y)||isCoverCell(x,y)||occupied(x,y)||(x===active()?.x&&y===active()?.y))&&tries<300);
+  const hp=+$('aHp').value||1;
+  const c={ id:uid('c'), name:$('aName').value.trim()||'Существо', side:$('aSide').value,
+    hp, hpMax:hp, ac:+$('aAc').value||10, init:+$('aInit').value||0, speed:+$('aSpeed').value||30,
+    x,y,startX:x,startY:y, actions:{action:false,bonus:false,reaction:false}, moved:0, tempAc:0,
+    conditions:[], saves:{}, abilities:[], spells:[],
+    weapons:[{name:'Удар',atk:3,dmg:'1d6+1',range:5,type:'Дробящий'}] };
+  state.combatants.push(c);
+  const o=order(); const ci=currentId?o.findIndex(x=>x.id===currentId):-1; if(ci>=0)state.turnIndex=ci;
+  $('aName').value='';
+  closeAdd(); log('Добавлен участник: <b>'+esc(c.name)+'</b>.');
+  save(); renderAll();
+}
+function jumpTurn(i){
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  if(i===state.turnIndex)return;
+  const o=order(); if(!alive(o[i]))return;
+  if(aim)aim=null;
+  state.turnIndex=i;
+  refreshTurn(o[i]);
+  log('Ход переходит к <b>'+esc(o[i].name)+'</b>.'); save(); renderAll();
+}
+function endTurn(){
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  const o=order(); if(!o.length){toast('В бою нет участников',true);return;}
+  if(!o.some(alive)){toast('Бой окончен — все повержены',true);return;}
+  if(aim)aim=null;
+  let i=state.turnIndex, steps=0;
+  do{ i=(i+1)%o.length; steps++; if(i===0)state.round++; }while(!alive(o[i])&&steps<o.length);
+  if(!alive(o[i])){ toast('Бой окончен — все повержены',true); return; }
+  state.turnIndex=i; const c=o[i];
+  refreshTurn(c);
+  log('— <b>Ход '+esc(c.name)+'</b> (раунд '+state.round+').');
+  save(); renderAll();
+}
+function newBattle(){
+  if(animating){toast('Дождитесь завершения выстрела',true);return;}
+  pushUndo(); aim=null; wallEdit=false; coverEdit=false; blockView=false; coverTool='table'; state=seed(); normalizeState(); log('Начат новый бой.'); save(); renderAll(); toast('Новый бой',false,doUndo);
+}
+
+function renderLog(){ const lines=$('logLines'); lines.innerHTML=state.log.map(l=>'<div class="log-line"><span class="lbl">Р'+l.r+'</span> '+l.h+'</div>').join('')||'<div class="log-line">Пока пусто.</div>'; }
+
+$('tokenModal').addEventListener('click',e=>{if(e.target===$('tokenModal'))closeToken();});
+$('addModal').addEventListener('click',e=>{if(e.target===$('addModal'))closeAdd();});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if($('tokenModal').classList.contains('show'))closeToken();
+  else if($('addModal').classList.contains('show'))closeAdd();
+  else if(aim)cancelAim();
+  else if(coverEdit)toggleCoverEdit();
+  else if(wallEdit)toggleWallEdit();
+});
+
+</script>
+<script src="assets/battle-page-extras.js?v=mxt35u1o"></script>
+</body>
+</html>

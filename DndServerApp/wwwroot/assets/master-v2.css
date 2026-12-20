@@ -1,0 +1,109 @@
+/* master-v2.css — оформление мастерских экранов «как у игроков».
+   Использует палитру и компоненты app.css/unified.css, добавляет только
+   вспомогательные классы для карточек мастера. */
+
+.mf-legacy-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 7px 9px;
+  border: 1px solid #3b355f; border-left: 3px solid var(--accent);
+  background: rgba(164, 149, 241, .07); color: var(--text); font-size: 10px;
+}
+.mf-legacy-bar span { flex: 1; min-width: 200px; }
+.mf-link {
+  display: inline; padding: 0; border: 0; background: none;
+  color: var(--accent); font: inherit; font-size: 9.5px; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.mf-link:hover { color: var(--bright); }
+
+.mf-col { gap: 10px; }
+
+/* ——— Фракции ——— */
+.mf-info-card, .mf-block { background: var(--panel); }
+.mf-info-card { display: flex; flex-direction: column; }
+.mf-info-top { display: flex; gap: 12px; align-items: flex-start; }
+.mf-info-top .ava {
+  border: 1px solid var(--line); background: var(--field);
+  display: grid; place-items: center;
+}
+.mf-info-top .ava .ic { width: 34px; height: 34px; color: var(--muted); }
+.mf-field { display: block; min-width: 0; }
+.mf-field > .lbl { display: block; margin-bottom: 4px; }
+.mf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+.mf-title-input {
+  width: 100%; padding: 3px 0 4px !important;
+  border: 0 !important; border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important; background: transparent !important;
+  color: var(--bright) !important; font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px !important; font-weight: 700;
+}
+.mf-title-input:focus { border-bottom-color: var(--accent) !important; }
+.mf-ta {
+  display: block; width: 100%; min-height: 48px; resize: vertical;
+  padding: 6px 7px !important; border: 1px solid #3a3a40 !important;
+  border-radius: 2px !important; background: var(--field) !important;
+  color: var(--text) !important; font: 11px/1.55 "Open Sans", "Segoe UI", Arial, sans-serif !important;
+}
+.mf-ta:focus { border-color: var(--accent) !important; }
+.mf-secret { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--soft); }
+.mf-secret summary {
+  display: flex; align-items: center; gap: 5px; cursor: pointer;
+  color: var(--gold); font-size: 8.5px; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; list-style: none;
+}
+.mf-secret summary::-webkit-details-marker { display: none; }
+.mf-secret summary .ic { width: 11px; height: 11px; }
+.mf-secret textarea { margin-top: 7px; }
+
+.mf-block { padding: 8px; }
+.mf-block > .blk-head {
+  margin: -8px -8px 8px; padding: 7px 9px;
+  border-bottom: 1px solid var(--soft);
+}
+.mf-npc-card { margin: 0 !important; padding: 11px !important; grid-template-columns: 112px minmax(0, 1fr) !important; }
+.mf-npc-card .ava { width: 112px !important; height: 112px !important; }
+.mf-npc-desc { white-space: pre-wrap; margin: 4px 0 0 !important; }
+.mf-npc-controls { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--soft); display: flex; flex-direction: column; gap: 8px; }
+.mf-npc-controls .vis-row { margin: 0; }
+.mf-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.mf-add { display: flex; align-items: center; gap: 6px; padding: 0 8px 9px; }
+.mf-add select { flex: 1; min-width: 0; }
+.mf-add .inp { height: 26px; }
+.mf-block .npc-chip { cursor: pointer; }
+.mf-block .npc-chip:hover { border-color: #5a5a64; color: var(--bright); }
+
+/* ——— Квесты ——— */
+.mf-quests .pq-section { margin-bottom: 14px; }
+.mf-quests .pq-section:last-child { margin-bottom: 0; }
+.mf-quest-grid { align-items: stretch; }
+.mf-quest-card { height: 100%; }
+.mf-quest-card .pq-head b { font-family: inherit; }
+.mf-quest-card .qpv-tasks { margin-top: 0; }
+.mf-quest-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--soft); }
+.mf-quest-actions .tbtn { gap: 4px; }
+.mf-quest-actions .tbtn .ic { width: 11px; height: 11px; }
+.mf-quest-card .q-task-toggle { pointer-events: none; }
+.mf-quest-card .qpv-secret { white-space: pre-wrap; }
+
+@media (max-width: 760px) {
+  .mf-info-top { flex-direction: column; }
+  .mf-grid2 { grid-template-columns: 1fr; }
+  .mf-npc-card { grid-template-columns: 1fr !important; }
+  .mf-npc-card .ava { width: 100% !important; height: 120px !important; }
+}
+
+/* ——— Режим просмотра: карточки как у игрока, правки скрыты кнопкой ——— */
+.mf-info-card.mf-read { padding: 14px; }
+.mf-info-card.mf-read .mf-info-top { align-items: flex-start; gap: 12px; }
+.mf-ro-title { margin: 0 0 8px; font: 400 21px/1.15 Georgia, 'Times New Roman', serif; color: var(--bright); letter-spacing: .01em; }
+.mf-ro-text { margin: 0; white-space: pre-wrap; color: var(--text); font-size: 11.5px; line-height: 1.65; }
+.mf-ro-secret { margin-top: 12px; padding: 9px 10px; border: 1px dashed var(--soft); background: #161618; }
+.mf-ro-secret summary { cursor: pointer; }
+.mf-ro-secret .mf-ro-text { margin-top: 8px; padding-left: 17px; color: #c9c1e8; }
+
+/* ——— Лавка: подпись выбранной лавки в витрине мастера ——— */
+.mf-shop-desc { margin: 0 12px 8px; padding: 8px 10px; border-left: 2px solid var(--soft); color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+/* ——— Бой мастера: режим просмотра не даёт случайно сыграть за игрока ——— */
+.mf-combat-view .cb-side, .mf-combat-view .board { pointer-events: none; user-select: none; }
+.mf-combat-view .cb-side { opacity: .92; }

@@ -1,0 +1,33 @@
+# секреты
+.env
+appsettings.Development.json
+appsettings.Production.json
+*.pfx
+secrets.json
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+
+# Android (на будущее)
+.gradle/
+local.properties
+*.iml
+.idea/
+
+# Web (на будущее)
+node_modules/
+dist/
+
+# дампы БД
+*.dump
+backup*.sql
+
+# локальная база данных сервера (создаётся при запуске)
+/data/

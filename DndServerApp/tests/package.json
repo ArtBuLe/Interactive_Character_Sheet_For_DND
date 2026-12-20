@@ -1,0 +1,19 @@
+{
+  "name": "dndserverapp-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QA harness and E2E tests for DndServerApp (playwright-core + installed Chrome)",
+  "scripts": {
+    "test": "node smoke.mjs",
+    "test:harness": "node harness-check.mjs",
+    "test:preflight": "node preflight.mjs",
+    "test:smoke": "node smoke.mjs",
+    "test:api": "node api.mjs",
+    "test:full": "node e2e.mjs",
+    "test:all": "node run-all.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

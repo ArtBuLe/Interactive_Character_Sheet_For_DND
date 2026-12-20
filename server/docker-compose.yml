@@ -1,0 +1,31 @@
+services:
+  Dnd_Assistant:
+    command:
+      - "postgres"
+    container_name: "Dnd_Assistant"
+    entrypoint:
+      - "docker-entrypoint.sh"
+    environment:
+      - "POSTGRES_PASSWORD=DNDTest"
+      - "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/19/bin"
+      - "GOSU_VERSION=1.20"
+      - "LANG=en_US.utf8"
+      - "PG_MAJOR=19"
+      - "PG_VERSION=19.0-2.pgdg13+1"
+      - "PGDATA=/var/lib/postgresql/19/docker"
+    hostname: "b3aceaeaf009"
+    image: "postgres"
+    ipc: "private"
+    logging:
+      driver: "local"
+      options: {}
+    mac_address: "b2:8f:10:ae:9d:28"
+    network_mode: "bridge"
+    ports:
+      - "5432:5432/tcp"
+    volumes:
+      - "be66135d0202382ec2d1743b060ece44c6b0af4ce8216efb0a16d10023e43318:/var/lib/postgresql"
+version: "3.6"
+volumes:
+  be66135d0202382ec2d1743b060ece44c6b0af4ce8216efb0a16d10023e43318:
+    external: true

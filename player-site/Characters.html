@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#181818">
+<title>Выбор персонажа — D&amp;D 2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Login.css">
+</head>
+<body class="login-page">
+<div class="login-wrap">
+    <header class="login-topbar">
+        <span class="login-brand">D&amp;D 2024</span>
+        <span class="login-top-title">Вход в игру</span>
+        <span class="login-demo">данные из базы</span>
+    </header>
+
+    <main class="login-sheet">
+        <div class="login-head">
+            <div>
+                <span class="login-step">Шаг 2 · выбор персонажа</span>
+                <h1>Персонажи игроков</h1>
+                <p>Выбери персонажа, чтобы открыть его лист.</p>
+                <div class="login-room-summary" id="roomSummary"></div>
+            </div>
+            <div class="login-head-actions">
+                <span class="login-total" id="characterTotal" aria-live="polite"></span>
+                <button type="button" class="tbtn" id="backToRooms">Назад к комнатам</button>
+            </div>
+        </div>
+
+        <div class="login-char-grid" id="characterList" aria-live="polite"></div>
+        <button type="button" class="tbtn login-add" id="addCharacterBtn">+ Добавить персонажа</button>
+    </main>
+
+    <footer class="login-foot">Лист персонажа сохраняется в базе DndServerApp.</footer>
+</div>
+
+<div class="login-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="DndApi.js?v=2"></script>
+<script src="Characters.js"></script>
+</body>
+</html>
