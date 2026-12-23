@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#181818">
+        <title>Квесты — D&amp;D 2024</title>
+<link rel="stylesheet" href="/assets/quests-page.css">
+    <link rel="stylesheet" href="/assets/embedded-page.css">
+<script>if(location.search.indexOf("embed=1")>=0)document.documentElement.classList.add("embedded");</script>
+</head>
+    <body>
+        <button class="tbtn" onclick="window.location.href='/'">Назад</button>
+        <div id="saveHint">Сохранено</div>
+
+        <main class="quest-layout">
+            
+            <aside class="panel quests-panel">
+                
+                <div class="panel-head">
+                    <div>
+                        <h1>Квесты</h1>
+                        <p class="sub">Журнал заданий</p>
+                    </div>
+                    <button class="tbtn add-btn" type="button" onclick="newQuest()">+ Квест</button>
+                </div>
+                <div class="list-caption"><span>Перечень квестов</span><span class="counter" id="questTotal">0</span></div>
+                <div class="quest-list" id="questList"></div>
+            </aside>
+
+            <section class="panel details-panel">
+                <div id="detailsEmpty" class="empty-state">
+                    <h2>Квест не выбран</h2>
+                    <p>Выбери квест в перечне слева или создай новый.</p>
+                </div>
+                <div id="detailsBody" class="hidden">
+                    <div class="panel-head detail-head">
+                        <div>
+                            <h2>Карточка квеста</h2>
+                            <p class="sub">Заказчик, место и задания</p>
+                        </div>
+                        <button class="delete-link" type="button" onclick="deleteQuest()">Удалить квест</button>
+                    </div>
+                    <label class="field">
+                        <span class="lbl">Название квеста</span>
+                        <input class="inp title-input" id="questTitle" maxlength="90" autocomplete="off" placeholder="Например, Спасти кузнеца" oninput="setField('title', this.value)">
+                    </label>
+                    <div class="row2">
+                        <label class="field">
+                            <span class="lbl">Тип квеста</span>
+                            <select class="inp" id="questType" onchange="setField('type', this.value)">
+                                <option value="main">Основной</option>
+                                <option value="side">Побочный</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span class="lbl">Пометка</span>
+                            <select class="inp" id="questScope" onchange="setField('scope', this.value)">
+                                <option value="shared">Общий</option>
+                                <option value="personal">Личный</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span class="lbl">Заказчик</span>
+                        <input class="inp" id="questCustomer" maxlength="90" autocomplete="off" placeholder="Кто выдал квест" oninput="setField('customer', this.value)">
+                    </label>
+                    <div class="row2">
+                        <label class="field">
+                            <span class="lbl">Страна</span>
+                            <input class="inp" id="questCountry" maxlength="70" autocomplete="off" placeholder="Например, Фейрун" oninput="setField('country', this.value)">
+                        </label>
+                        <label class="field">
+                            <span class="lbl">Город или место</span>
+                            <input class="inp" id="questCity" maxlength="90" autocomplete="off" placeholder="Например, Оукхейвен" oninput="setField('city', this.value)">
+                        </label>
+                    </div>
+                    <div class="tasks-block">
+                        <div class="section-head">
+                            <h3>Задания квеста</h3>
+                            <span class="counter" id="taskProgress">0 из 0</span>
+                        </div>
+                        <div class="task-list" id="questTaskList"></div>
+                        <form class="task-add" onsubmit="addQuestTask(event)">
+                            <input id="questTaskInput" maxlength="200" autocomplete="off" placeholder="Новое задание…" aria-label="Новое задание квеста">
+                            <button class="tbtn" type="submit">Добавить</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel story-panel">
+                <div id="storyEmpty" class="empty-state">
+                    <h2>Описание и заметки</h2>
+                    <p>Здесь появятся открытое описание квеста и твои личные заметки.</p>
+                </div>
+                <div id="storyBody" class="hidden">
+                    <div class="panel-head detail-head">
+                        <div>
+                            <h2>Описание и заметки</h2>
+                            <p class="sub">Текст сохраняется по мере ввода</p>
+                        </div>
+                    </div>
+                    <label class="field">
+                        <span class="lbl">Открытое описание квеста</span>
+                        <textarea id="questDescription" placeholder="Что известно о квесте всем участникам…" oninput="setField('description', this.value)"></textarea>
+                    </label>
+                    <label class="field notes-field">
+                        <span class="lbl">Личные заметки</span>
+                        <textarea id="questNotes" placeholder="Что знаешь только ты…" oninput="setField('notes', this.value)"></textarea>
+                    </label>
+                </div>
+            </section>
+        </main>
+
+<script src="/assets/quests-page.js"></script>
+</body>
+</html>

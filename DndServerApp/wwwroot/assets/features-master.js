@@ -873,17 +873,16 @@
     return qs.map((q) => `<div class="voidq"><b>${h(q.title)}</b><p>${h(q.desc)}</p></div>`).join('');
   }
 
-  function voidPreviewHTML(entId) {
-    const e = ensureVoidEnt(entId);
-    const src = charById(entId) || bestById(entId) || {};
-    const pool = asArr(state.void && state.void.pool);
-    const qs = e.quests.map((id) => pool.find((p) => p.id === id)).filter(Boolean);
-    return `<div class="pv-quest">${h(src.name || 'Носитель')} · взгляд игрока</div>
-      <div class="pv-bar"><i style="width:${e.shownPct}%"></i></div>
-      <div class="pv-pct num">${e.shownPct}% заражения</div>
-      ${qs.length ? qs.map((q) => `<div class="voidq"><b>${h(q.title)}</b><p>${h(q.desc)}</p></div>`).join('') : '<div class="pv-void">Пустота молчит… пока.</div>'}
-      <div class="muted" style="font-size:9px;margin-top:6px">Игрок не видит истинное значение pct — сервер отдаёт ему только shownPct и назначенные побочки.</div>`;
-  }
+function voidPreviewHTML(entId) {
+  const e = ensureVoidEnt(entId);
+  const src = charById(entId) || bestById(entId) || {};
+  const pool = asArr(state.void && state.void.pool);
+  const qs = e.quests.map((id) => pool.find((p) => p.id === id)).filter(Boolean);
+  return `<div class="pv-quest">${h(src.name || 'Носитель')} · взгляд игрока</div>
+  ${VoidUI.playerViewBlock(entId)}
+  ${qs.length ? qs.map((q) => `<div class="voidq"><b>${h(q.title)}</b><p>${h(q.desc)}</p></div>`).join('') : '<div class="pv-void">Пустота молчит… пока.</div>'}
+  <div class="muted" style="font-size:9px;margin-top:6px">Игрок видит только «Показывается игроку», описание заражения и назначенные побочки. Истинное значение pct сервер ему не отдаёт.</div>`;
+}
 
   function refreshVoidPreview(entId) {
     const id = entId || UI.voidEnt;
@@ -930,23 +929,16 @@
       const quick = (act, kind, v) => `<button type="button" class="tbtn sm" data-act="${act}" data-ent="${entId}" data-v="${v}">${v}%</button>`;
       right = `<div class="blk" style="padding:0">
         <div class="blk-head">${ic('void')}<b>${h(entObj.name)}</b><span class="chip" style="margin-left:auto">${entObj.kind ? h(entObj.kind) : 'Герой'}</span></div>
-        <div style="padding:9px;display:flex;flex-direction:column;gap:10px">
-          <div class="locked-note" style="margin:0">${ic('eye')} <span><b>Игрок видит значение shownPct</b> — истинное значение pct ему не отправляется сервером: при отдаче state игроку сервер подменяет pct на shownPct и оставляет только назначенные побочки. Настраивайте «Истинное заражение» (мастер) и «Показывается игроку» раздельно.</span></div>
-          <div class="slider-row">
-            <div class="lab"><span>${ic('void')} Истинное заражение · мастер</span><output data-void-real-out="${entId}">${e.pct}%</output></div>
-            <div class="rng" data-void-rng="real" style="--p:${e.pct}%;--c:var(--red)"><div class="rng-track"></div><div class="rng-fill"></div><div class="rng-thumb"></div><input type="range" min="0" max="100" step="1" value="${e.pct}" data-void-real="${entId}" data-ent="${entId}" aria-label="Истинное заражение (мастер)"></div>
-            <div class="cp-chips" style="margin-top:5px">${[0, 25, 50, 75, 100].map((x) => quick('void-real-set', 'real', x)).join('')}</div>
-          </div>
-          <div class="slider-row">
-            <div class="lab"><span>${ic('eye')} Показывается игроку</span><output data-void-shown-out="${entId}">${e.shownPct}%</output></div>
-            <div class="rng" data-void-rng="shown" style="--p:${e.shownPct}%;--c:var(--accent)"><div class="rng-track"></div><div class="rng-fill"></div><div class="rng-thumb"></div><input type="range" min="0" max="100" step="1" value="${e.shownPct}" data-void-shown="${entId}" data-ent="${entId}" aria-label="Заражение, показываемое игроку"></div>
-            <div class="cp-chips" style="margin-top:5px">${[0, 25, 50, 75, 100].map((x) => quick('void-shown-set', 'shown', x)).join('')}</div>
-          </div>
-          <div><span class="lbl" style="margin-bottom:4px">Назначенные побочки</span><div id="void-assigned">${voidAssignedHTML(entId)}</div></div>
-          <div><span class="lbl" style="margin-bottom:5px">Назначить побочки из пула</span><div style="display:flex;flex-wrap:wrap;gap:3px 12px">${state.void.pool.map((p) => `<label class="prof-item"><input type="checkbox" data-voidquest="${p.id}" data-ent="${entId}" ${e.quests.includes(p.id) ? 'checked' : ''}>${h(p.title)}</label>`).join('') || '<span class="muted" style="font-size:10px">Пул пуст — добавьте побочки слева.</span>'}</div></div>
-          <div><span class="lbl" style="margin-bottom:5px">${ic('eye')} Глазами игрока</span><div class="blk" id="void-preview" style="padding:9px;background:var(--field)">${voidPreviewHTML(entId)}</div></div>
-        </div>
-      </div>`;
+<div class="void-master-pad">
+<div class="void-master-hint">${ic('eye')} <span>Значение «Показывается игроку» герой видит на своём листе и может менять его сам ползунком. Истинное заражение видит и меняет только мастер.</span></div>
+${VoidUI.realBlock(entId, e)}
+${VoidUI.shownBlock(entId, e)}
+${VoidUI.lookBlock(entId)}
+<div><span class="lbl" style="margin-bottom:4px">Назначенные побочки</span><div id="void-assigned">${voidAssignedHTML(entId)}</div></div>
+<div><span class="lbl" style="margin-bottom:5px">Назначить побочки из пула</span><div style="display:flex;flex-wrap:wrap;gap:3px 12px">${state.void.pool.map((p) => `<label class="prof-item"><input type="checkbox" data-voidquest="${p.id}" data-ent="${entId}" ${e.quests.includes(p.id) ? 'checked' : ''}>${h(p.title)}</label>`).join('') || '<span class="muted" style="font-size:10px">Пул пуст — добавьте побочки слева.</span>'}</div></div>
+<div><span class="lbl" style="margin-bottom:5px">${ic('eye')} Глазами игрока</span><div class="void-master-preview" id="void-preview">${voidPreviewHTML(entId)}</div></div>
+</div>
+</div>`;
     }
 
     return `<section class="sheet">${scrHead('Пустота', 'Слева — кого редактируем и пул побочек. Справа — два ползунка: истинное заражение (видит только мастер) и значение, которое показывается игроку; ниже — назначенные побочки и предпросмотр «Глазами игрока».', `<button type="button" class="tbtn primary" data-act="pool-add">${ic('plus')} Побочка в пул</button>`)}

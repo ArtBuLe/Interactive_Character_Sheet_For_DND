@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лавка — Dungeon Master Short</title>
+<link rel="stylesheet" href="/assets/shop-page.css">
+<link rel="stylesheet" href="/assets/embedded-page.css">
+<script>if(location.search.indexOf("embed=1")>=0)document.documentElement.classList.add("embedded");</script>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="tbtn" onclick="window.location.href='/'">Назад</button>
+  <div class="title" id="pageTitle">Лавка торговца</div>
+  <div class="top-tools">
+    <span id="saveHint" class="save-hint"></span>
+    <select id="buyerSelect" class="buyer-select hidden" title="Кому принадлежит кошелёк" aria-label="Герой-покупатель"></select>
+    <button class="tbtn hidden" id="btnEditMode" type="button" onclick="toggleEditMode()">Редактировать</button>
+    <div class="player-stats">
+      <div class="stat-box" title="Платина">
+        <div class="label">Платина</div>
+        <div class="value" id="platinum">0</div>
+      </div>
+      <div class="stat-box" title="Золото">
+        <div class="label">Золото</div>
+        <div class="value" id="gold">0</div>
+      </div>
+      <div class="stat-box" title="Электрон">
+        <div class="label">Электрон</div>
+        <div class="value" id="electrum">0</div>
+      </div>
+      <div class="stat-box" title="Серебро">
+        <div class="label">Серебро</div>
+        <div class="value" id="silver">0</div>
+      </div>
+      <div class="stat-box" title="Медь">
+        <div class="label">Медь</div>
+        <div class="value" id="copper">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="shops-panel">
+    <div class="panel-title">Список лавок</div>
+    <ul class="shop-list" id="shopList"></ul>
+    <div id="shopAdmin" class="admin-block hidden">
+      <button class="tbtn admin-btn" type="button" onclick="createShop()">Новая лавка</button>
+      <button class="tbtn admin-btn" type="button" id="btnRandomize" onclick="randomizeShop()">Пересобрать наличие</button>
+      <button class="tbtn admin-btn" type="button" id="btnNextDay" onclick="nextGameDay()">Следующий игровой день</button>
+      <div class="admin-hint">Изменения сохраняются в базу. Пересобрать наличие можно только после сохранения правок.</div>
+    </div>
+  </div>
+
+  <div class="shop-content">
+    <div class="shop-header">
+      <div id="shopViewHeader">
+        <h2 id="shopName">Название лавки</h2>
+        <div class="shop-desc" id="shopDesc">Описание лавки</div>
+      </div>
+      <div id="shopEditHeader" class="hidden">
+        <label class="field-lbl" for="shopEditName">Название лавки</label>
+        <input class="edit-field edit-shop-name" id="shopEditName" maxlength="120" autocomplete="off" placeholder="Название лавки">
+        <label class="field-lbl" for="shopEditDesc">Описание лавки — видят игроки</label>
+        <textarea class="edit-field" id="shopEditDesc" rows="2" maxlength="600" placeholder="Короткое описание лавки"></textarea>
+        <div class="edit-head-actions">
+          <button class="tbtn btn-add-item" type="button" id="btnAddItem" onclick="openItemEditor(null)">Добавить товар</button>
+          <span class="edit-tip">Кликните по товару ниже, чтобы изменить его.</span>
+        </div>
+      </div>
+    </div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+</div>
+
+<div class="inventory-panel">
+  <div class="inv-title" id="invTitle">Снаряжение</div>
+  <div class="inv-items" id="invItems">
+    <div class="inv-item" style="border-style:dashed;">Пусто</div>
+  </div>
+</div>
+
+<!-- Модалка покупки (в стиле оригинала) -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div id="buyView">
+      <h3 id="modalName">Название предмета</h3>
+      <div class="modal-desc" id="modalDesc">Описание предмета</div>
+      <div class="info-row"><span class="lbl">Редкость</span><span class="val" id="modalRarity">Обычный</span></div>
+      <div class="info-row"><span class="lbl">Цена за шт.</span><span class="val" id="modalPrice">10 зол.</span></div>
+      <div class="info-row"><span class="lbl">В наличии</span><span class="val" id="modalStock">0</span></div>
+      <div class="quantity-control">
+        <button type="button" onclick="changeQty(-1)">−</button>
+        <div class="qty" id="qty">1</div>
+        <button type="button" onclick="changeQty(1)">+</button>
+      </div>
+      <div class="total-cost">Итого: <span id="totalCost">10</span></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" type="button" onclick="closeModal()">Отмена</button>
+        <button class="btn-buy" id="btnBuy" type="button" onclick="buyItem()">Купить</button>
+      </div>
+    </div>
+    <form id="itemEditForm" class="hidden" onsubmit="saveItemForm(event)">
+      <h3 id="itemEditTitle">Товар</h3>
+      <label class="field-lbl" for="itemEditName">Название</label>
+      <input class="edit-field" id="itemEditName" maxlength="120" autocomplete="off" required>
+      <label class="field-lbl" for="itemEditDesc">Описание</label>
+      <textarea class="edit-field" id="itemEditDesc" rows="3" maxlength="400"></textarea>
+      <div class="edit-numbers">
+        <label><span class="field-lbl">Цена, зол.</span><input class="edit-field" id="itemEditPrice" type="number" min="0" step="0.01" required></label>
+        <label><span class="field-lbl">Всего</span><input class="edit-field" id="itemEditTotal" type="number" min="0" step="1" required></label>
+        <label><span class="field-lbl">В наличии</span><input class="edit-field" id="itemEditAvail" type="number" min="0" step="1" required></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" type="button" onclick="closeModal()">Отмена</button>
+        <button class="btn-buy" id="btnSaveItem" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/shop-page.js"></script>
+</body>
+</html>

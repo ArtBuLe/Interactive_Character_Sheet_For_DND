@@ -1,0 +1,123 @@
+/* Бестиарий v2 — оформление в стиле листа персонажа. */
+.bestiary-v2{margin-top:10px}
+.bestiary-v2 .bv-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--soft);border-radius:3px;background:#1b1b1d}
+.bestiary-v2 .bv-toolbar-title{display:inline-flex;align-items:center;gap:6px;font-family:Georgia,'Times New Roman',serif;font-size:17px;color:var(--bright)}
+.bestiary-v2 .bv-toolbar-title svg{width:16px;height:16px;color:var(--accent)}
+.bestiary-v2 .bv-toolbar-count{font-size:10px;color:var(--muted)}
+.bestiary-v2 .bv-toolbar-spacer{flex:1;min-width:6px}
+.bestiary-v2 .bv-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:12px;align-items:start}
+.bestiary-v2 .bv-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:3px;background:var(--paper);overflow:hidden;position:sticky;top:8px;max-height:calc(100vh - 24px)}
+.bestiary-v2 .bv-list-head{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-bottom:1px solid var(--soft);color:var(--bright);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.bestiary-v2 .bv-list-head span:last-child{color:var(--accent)}
+.bestiary-v2 .bv-items{display:flex;flex-direction:column;overflow-y:auto;min-height:0}
+.bestiary-v2 .bv-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border:0;border-bottom:1px solid var(--soft);background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.bestiary-v2 .bv-item:hover{background:#232326}
+.bestiary-v2 .bv-item.active{background:#252331;box-shadow:inset 3px 0 0 var(--accent)}
+.bestiary-v2 .bv-item-icon{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--soft);border-radius:3px;background:var(--field);color:#c9c9ce;overflow:hidden}
+.bestiary-v2 .bv-item-icon svg{width:21px;height:21px}
+.bestiary-v2 .bv-item-icon img{width:100%;height:100%;object-fit:cover}
+.bestiary-v2 .bv-item-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bestiary-v2 .bv-item-name{font-size:11px;font-weight:700;color:var(--bright);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bestiary-v2 .bv-item-meta{font-size:9px;color:#b2b2b6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bestiary-v2 .bv-item-hp{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bestiary-v2 .bv-list-foot{padding:8px 9px;border-top:1px solid var(--soft);color:var(--muted);font-size:9px;line-height:1.45}
+.bestiary-v2 .bv-list-foot svg{width:11px;height:11px;vertical-align:-2px;margin-right:2px}
+.bestiary-v2 .bv-main{min-width:0}
+.bestiary-v2 .bv-sheet{margin:0;max-width:none}
+
+/* Верх листа */
+.bestiary-v2 .bv-sheet .sheet-top{gap:8px}
+.bestiary-v2 .bv-sheet .main-info{min-width:0}
+.bestiary-v2 .bv-sheet .main-info input.inp{font-size:18px;font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.01em;padding-bottom:5px}
+.bestiary-v2 .bv-cr{width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #6a6a6f;background:#242426}
+.bestiary-v2 .bv-cr input{width:54px;text-align:center;border:0;border-bottom:1px solid #55555a;background:transparent;color:var(--bright);font-size:19px;font-weight:700;padding:0;outline:none}
+.bestiary-v2 .bv-cr input:focus{border-color:var(--accent)}
+.bestiary-v2 .bv-cr .lbl{font-size:6.5px;margin-top:3px;color:#bcbcc0;text-align:center;line-height:1.3}
+.bestiary-v2 .bv-sheet .ac-shield .shield-label{font-size:7px;letter-spacing:.02em}
+.bestiary-v2 .bv-vitality{display:grid;grid-template-columns:1.5fr .85fr 1fr;gap:10px;padding:9px 10px}
+.bestiary-v2 .bv-vitality .vcap{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;text-align:center;color:var(--bright);margin-bottom:4px;line-height:1.2}
+.bestiary-v2 .bv-vitality .hp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bestiary-v2 .bv-vitality .hp-grid input{font-size:20px;font-weight:700;height:33px;padding:0 4px;text-align:center;background:var(--field);border:1px solid var(--soft);border-radius:2px;color:var(--bright)}
+.bestiary-v2 .bv-vitality .hp-grid .lbl{font-size:6.5px;text-align:center;color:#a9a9ae;margin-top:3px}
+.bestiary-v2 .bv-vital-input{display:block;width:100%;height:33px;padding:0 5px;text-align:center;border:1px solid var(--soft);border-radius:2px;background:var(--field);color:var(--bright);font-size:17px;font-weight:700}
+.bestiary-v2 .bv-init{display:flex;align-items:center;justify-content:center;height:33px;border:1px solid var(--soft);border-radius:2px;background:var(--field);color:var(--bright);font-size:17px;font-weight:700}
+.bestiary-v2 .bv-vital-cap{display:block;margin-top:3px;text-align:center;color:#a9a9ae;font-size:6.5px;letter-spacing:.03em}
+
+/* Основная часть */
+.bestiary-v2 .bv-body{display:grid;grid-template-columns:318px minmax(0,1fr);gap:10px;align-items:start}
+.bestiary-v2 .bv-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bestiary-v2 .bv-abilities{gap:8px}
+.bestiary-v2 .bv-ability{padding:8px 7px 6px}
+.bestiary-v2 .bv-ability>.lbl{text-align:center;font-size:8px;letter-spacing:.04em}
+.bestiary-v2 .bv-ability .ab-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0 2px}
+.bestiary-v2 .bv-ability .ab-row .mod{display:flex;align-items:center;justify-content:center;width:38px;height:38px;font-size:14px}
+.bestiary-v2 .bv-ability .ab-row .score{width:40px;height:30px;padding:0 2px;text-align:center;font-size:15px;font-weight:700}
+.bestiary-v2 .bv-ability .ab-labels{display:flex;justify-content:center;gap:20px}
+.bestiary-v2 .bv-ability .ab-labels .lbl{font-size:5.5px;font-weight:400;color:#8d8d92;text-align:center;text-transform:lowercase;letter-spacing:.01em}
+
+.bestiary-v2 .bv-panel{padding:10px 11px;border:1px solid var(--line);border-radius:3px;background:var(--paper);margin:0}
+.bestiary-v2 .bv-panel-title{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--bright);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.bestiary-v2 .bv-panel-title svg{width:13px;height:13px;color:var(--accent)}
+.bestiary-v2 .bv-panel-title2{margin-top:11px!important}
+.bestiary-v2 .bv-abilities + .bv-portrait-panel{margin-top:0}
+
+.bestiary-v2 .bv-portrait-panel>.bv-portrait-frame{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1.25/1;max-height:245px;border:1px solid var(--line);border-radius:3px;background:linear-gradient(180deg,#252528,#1c1c1e);overflow:hidden}
+.bestiary-v2 .bv-portrait-frame svg{width:98px;height:98px;color:#d0d0d3}
+.bestiary-v2 .bv-portrait-frame img{width:100%;height:100%;object-fit:cover}
+.bestiary-v2 .bv-imgpick-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.bestiary-v2 .bv-imgpick-row .imgpick{flex:none}
+.bestiary-v2 .bv-muted{font-size:9px;line-height:1.45;color:var(--muted)}
+.bestiary-v2 .bv-field{display:block;margin-top:8px}
+.bestiary-v2 .bv-field .inp{width:100%;padding:5px 6px;border:1px solid var(--soft);background:var(--field);color:var(--bright);font-size:11px}
+.bestiary-v2 .bv-field .lbl{margin-bottom:4px}
+
+.bestiary-v2 .bv-textarea{display:block;width:100%;min-height:80px;padding:9px;border:1px solid var(--line);border-radius:2px;background:var(--field);color:var(--bright);font-size:11px;line-height:1.5;resize:vertical;outline:none}
+.bestiary-v2 .bv-textarea:focus{border-color:var(--accent)}
+.bestiary-v2 .bv-textarea-secret{background:#1f1e1b}
+.bestiary-v2 .bv-addrow{margin-top:8px}
+.bestiary-v2 .bv-weapons td:nth-child(2){width:120px}
+.bestiary-v2 .bv-weapons td:nth-child(4){width:128px}
+.bestiary-v2 .bv-traits td:nth-child(3){width:96px}
+.bestiary-v2 .bv-traits td:nth-child(4){width:58px}
+.bestiary-v2 .tbl-scroll{margin:0;overflow-x:auto}
+.bestiary-v2 .def-chips{margin-bottom:8px}
+.bestiary-v2 .def-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bestiary-v2 .def-grid .field .lbl{display:block;margin-bottom:4px;font-size:8px;color:var(--muted)}
+.bestiary-v2 .def-grid .inp{width:100%;padding:5px 6px;border:1px solid var(--soft);background:var(--field);color:var(--bright);font-size:10px}
+.bestiary-v2 .bv-panel>.bv-muted{margin-bottom:7px}
+.bestiary-v2 .bv-att-rows{display:flex;flex-direction:column;gap:2px}
+.bestiary-v2 .att-row{display:flex;align-items:center;gap:8px;padding:3px 0;min-height:30px}
+.bestiary-v2 .att-row .ava{width:24px;height:24px;flex:none;border-radius:3px}
+.bestiary-v2 .att-row .ava svg{width:16px;height:16px}
+.bestiary-v2 .att-row input[type=range]{flex:1;min-width:60px;accent-color:var(--accent)}
+.bestiary-v2 .att-row .att-name{width:105px;flex:none;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bestiary-v2 .att-row .att-val{width:36px;flex:none;text-align:right;font-size:10px}
+.bestiary-v2 .att-row [data-att-badge]{width:82px;flex:none;text-align:right}
+.bestiary-v2 .bv-locked{margin-top:10px}
+
+.bestiary-v2 .bv-empty{min-height:360px;display:flex;align-items:center;justify-content:center}
+.bestiary-v2 .bv-empty-inner{text-align:center;padding:34px 20px;max-width:410px}
+.bestiary-v2 .bv-empty-icon svg{width:56px;height:56px;color:var(--accent);opacity:.85}
+.bestiary-v2 .bv-empty-inner h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:400;color:var(--bright);margin:12px 0 8px}
+.bestiary-v2 .bv-empty-inner p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 16px}
+
+@media (max-width:1050px){
+  .bestiary-v2 .bv-layout{grid-template-columns:190px minmax(0,1fr)}
+  .bestiary-v2 .bv-body{grid-template-columns:280px minmax(0,1fr)}
+}
+@media (max-width:900px){
+  .bestiary-v2 .bv-layout{grid-template-columns:1fr}
+  .bestiary-v2 .bv-list{position:static;max-height:240px}
+  .bestiary-v2 .bv-items{flex-direction:row;flex-wrap:wrap}
+  .bestiary-v2 .bv-item{width:48%;border-right:1px solid var(--soft)}
+  .bestiary-v2 .bv-body{grid-template-columns:1fr}
+  .bestiary-v2 .bv-toolbar-count{display:none}
+}
+@media (max-width:560px){
+  .bestiary-v2 .bv-sheet .sheet-top{grid-template-columns:1fr 1fr}
+  .bestiary-v2 .bv-sheet .main-info{grid-column:1 / -1}
+  .bestiary-v2 .bv-abilities{grid-template-columns:1fr 1fr}
+  .bestiary-v2 .bv-vitality{grid-template-columns:1fr 1fr}
+  .bestiary-v2 .bv-hp-grid{grid-template-columns:1fr 1fr}
+  .bestiary-v2 .bv-item{width:100%}
+}

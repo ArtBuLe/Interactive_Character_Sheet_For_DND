@@ -92,7 +92,7 @@ c.hpMax=Math.max(1,num(c.hpMax,10));c.hpCur=clamp(num(c.hpCur,c.hpMax),0,c.hpMax
 c.ac=Math.max(0,num(c.ac,10));c.speed=Math.max(0,num(c.speed,30));c.init=num(c.init,0);c.exh=clamp(num(c.exh,0),0,6);
 c.xp=Math.max(0,num(c.xp,0));c.dicenow=Math.max(0,num(c.dicenow,0));c.diemax=Math.max(0,num(c.diemax,0));
 c.shield=!!c.shield;c.inspiration=!!c.inspiration;
-['race','cls','subclass','background','features','traits','ideals','bonds','flaws','equipment','languages','conditions','goals','look','bio','notes','atkText','hitDice','hpBand'].forEach(k=>c[k]=String(c[k]??''));
+['race','cls','subclass','background','features','traits','ideals','bonds','flaws','equipment','languages','conditions','goals','look','bio','notes','atkText','hitDice','hpBand','voidLook'].forEach(k=>c[k]=String(c[k]??''));
 if(c.hpApproxPct!=null)c.hpApproxPct=clamp(num(c.hpApproxPct,0),0,100);
 c.die=['d6','d8','d10','d12'].includes(c.die)?c.die:'d8';
 c.size=['tiny','small','medium','large','huge'].includes(c.size)?c.size:'medium';
@@ -110,7 +110,7 @@ b.traits=arr(b.traits).map(t=>({n:String(t&&t.n||'Особенность'),desc:
 b.defenses=b.defenses&&typeof b.defenses==='object'?b.defenses:{};
 ['resist','immune','vulnerable'].forEach(k=>b.defenses[k]=arr(b.defenses[k]).map(String));b.defenses.flat=Math.max(0,num(b.defenses.flat,0));
 b.attitude=b.attitude&&typeof b.attitude==='object'?b.attitude:{};Object.keys(b.attitude).forEach(k=>b.attitude[k]=clamp(num(b.attitude[k],0),-100,100));
-b.fullDesc=String(b.fullDesc||'');b.publicDesc=String(b.publicDesc||'');b.attitudeLabel=String(b.attitudeLabel||'');delete b.open;
+b.fullDesc=String(b.fullDesc||'');b.publicDesc=String(b.publicDesc||'');b.attitudeLabel=String(b.attitudeLabel||'');b.voidLook=String(b.voidLook??'');delete b.open;
 });
 p.shops.forEach(s=>{s.id=s.id||uid('t');s.name=String(s.name||'Лавка');s.icon=String(s.icon||'box');s.description=String(s.description||'');s.restockMode=String(s.restockMode||'full');
 s.items=arr(s.items).map(i=>{const total=Math.max(0,Math.round(num(i&&i.total,0)));return{id:i&&i.id||uid('i'),name:String(i&&i.name||'Товар'),desc:String(i&&i.desc||''),price:Math.max(0,num(i&&i.price,0)),total,avail:clamp(Math.round(num(i&&i.avail,0)),0,total),icon:String(i&&i.icon||'box'),img:i&&i.img||null}})});
@@ -288,9 +288,9 @@ const tb=(k,t)=>`<div class="blk textblock"><span class="lbl">${t}</span><textar
 return`<div class="sheet" data-sheet="${c.id}" style="margin:0">
 <div class="sheet-top">
 <div class="blk main-info">
-<label><input class="inp" data-bind="chars.${c.id}.name" autocomplete="off"><span class="lbl">Имя персонажа</span></label>
-<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.background"><span class="lbl">Предыстория</span></label><label><input class="inp" data-bind="chars.${c.id}.cls"><span class="lbl">Класс</span></label></div>
-<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.race"><span class="lbl">Вид</span></label><label><input class="inp" data-bind="chars.${c.id}.subclass"><span class="lbl">Подкласс</span></label></div>
+<label><input class="inp" data-bind="chars.${c.id}.name" value="${h(c.name || '')}" autocomplete="off"><span class="lbl">Имя персонажа</span></label>
+<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.background" value="${h(c.background || '')}"><span class="lbl">Предыстория</span></label><label><input class="inp" data-bind="chars.${c.id}.cls" value="${h(c.cls || '')}"><span class="lbl">Класс</span></label></div>
+<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.race" value="${h(c.race || '')}"><span class="lbl">Вид</span></label><label><input class="inp" data-bind="chars.${c.id}.subclass" value="${h(c.subclass || '')}"><span class="lbl">Подкласс</span></label></div>
 </div>
 <div class="level-box"><div class="level-circle">
 <input type="number" min="1" max="20" data-bind="chars.${c.id}.level" data-type="num" value="${c.level}"><span class="lbl">Уровень</span>
@@ -895,6 +895,9 @@ const SCREENS={rooms:scrRooms,chars:scrChars,best:scrBest,shop:scrShop,events:sc
 const PSCREENS={sheet:pSheet,quests:pQuests,combat:()=>combatScreen(true),factions:pFactions,shop:pShop};
 const NAV=[['rooms','Комнаты','door'],['chars','Персонажи','users'],['best','Бестиарий','skull'],['shop','Лавка','coins'],['events','События','scroll'],['quests','Квесты','quest'],['factions','Фракции','flag'],['void','Пустота','void'],['player','Игрок','book'],['combat','Бой','swords']];
 const PNAV=[['sheet','Лист','book'],['quests','Квесты','quest'],['combat','Бой','swords'],['factions','Фракции','flag'],['shop','Лавка','coins']];
+/* Единые экраны из player-site встраиваются в текущую вкладку приложения:
+   верхнее меню и адрес страницы остаются прежними, iframe не создаёт новую вкладку браузера. */
+const EMBED_PAGES={quests:['/quests.html?embed=1','Квесты'],factions:['/factions.html?embed=1','Фракции'],shop:['/shop.html?embed=1','Лавка']};
 function render(){
 const sess=state.session;
 const room=state.rooms.find(r=>r.id===state.activeRoom);
@@ -907,7 +910,21 @@ $('#diceBtn').style.display=sess?'':'none';
 $('#sessBtns').innerHTML=sess?`<button class="tbtn sm" data-act="session-switch">${ic('reset')} Сменить роль</button><button class="tbtn sm" data-act="session-exit">${ic('door')} Выйти</button>`:'';
 const el=$('#screen');
 if(!sess)el.innerHTML=scrRooms();
-else el.innerHTML=isPlayer()?(PSCREENS[state.playerScreen]||pSheet)():(SCREENS[state.screen]||scrRooms)();
+else{
+ const embedId=isPlayer()?state.playerScreen:state.screen;
+ const embed=EMBED_PAGES[embedId];
+ if(embed){
+  const cur=el.querySelector(':scope > iframe.embed-frame');
+  if(!cur||cur.dataset.embed!==embedId){
+   // Размеры задаём и инлайном: даже если браузер держит старую версию app.css в кэше,
+   // вкладка сразу занимает всю ширину, а не превращается в стандартный iframe 300×150.
+   el.innerHTML=`<iframe class="embed-frame" data-embed="${embedId}" src="${embed[0]}" title="${embed[1]}" style="display:block;width:100%;min-width:100%;height:620px;min-height:320px;margin:0;border:0;background:#181818;color-scheme:dark;overflow:hidden"></iframe>`;
+  }
+  el.classList.add('in');
+  return;
+ }
+ el.innerHTML=isPlayer()?(PSCREENS[state.playerScreen]||pSheet)():(SCREENS[state.screen]||scrRooms)();
+}
 el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
 $$('[data-sheet]').forEach(r=>recalcSheet(r,charById(r.dataset.sheet)));
 const log=$('#cb-log');if(log)log.scrollTop=log.scrollHeight;

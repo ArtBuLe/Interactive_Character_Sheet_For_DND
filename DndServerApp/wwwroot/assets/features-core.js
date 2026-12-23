@@ -122,9 +122,9 @@
     return `<div class="sheet${ro}" data-sheet="${c.id}" style="margin:0">
 <div class="sheet-top">
 <div class="blk main-info">
-<label><input class="inp" data-bind="chars.${c.id}.name" autocomplete="off"><span class="lbl">Имя персонажа</span></label>
-<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.background"><span class="lbl">Предыстория</span></label><label><input class="inp" data-bind="chars.${c.id}.cls"><span class="lbl">Класс</span></label></div>
-<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.race"><span class="lbl">Вид</span></label><label><input class="inp" data-bind="chars.${c.id}.subclass"><span class="lbl">Подкласс</span></label></div>
+<label><input class="inp" data-bind="chars.${c.id}.name" value="${h(c.name || '')}" autocomplete="off"><span class="lbl">Имя персонажа</span></label>
+<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.background" value="${h(c.background || '')}"><span class="lbl">Предыстория</span></label><label><input class="inp" data-bind="chars.${c.id}.cls" value="${h(c.cls || '')}"><span class="lbl">Класс</span></label></div>
+<div class="row2"><label><input class="inp" data-bind="chars.${c.id}.race" value="${h(c.race || '')}"><span class="lbl">Вид</span></label><label><input class="inp" data-bind="chars.${c.id}.subclass" value="${h(c.subclass || '')}"><span class="lbl">Подкласс</span></label></div>
 </div>
 <div class="level-box"><div class="level-circle">
 <input type="number" min="1" max="20" data-bind="chars.${c.id}.level" data-type="num" value="${c.level}"${playerRO}><span class="lbl">Уровень</span>
@@ -224,6 +224,7 @@ ${invEditable ? `<div style="display:flex;gap:5px;margin-top:7px"><input class="
 </div>
 </div>
 </div>
+${typeof voidSheetBlock === 'function' ? voidSheetBlock(c) : ''}
 </div>`;
   };
 

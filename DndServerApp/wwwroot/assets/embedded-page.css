@@ -1,0 +1,46 @@
+/* Встроенный режим страниц player-site внутри вкладки основного приложения.
+   Сами страницы остаются доступны и отдельно, но в iframe прячем только их собственные
+   кнопки «Назад» и служебные подсказки — верхнее меню остаётся меню приложения. */
+html.embedded {
+  background: #181818 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+html.embedded body {
+  margin: 0 !important;
+  padding: 8px 0 24px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+/* Квесты: верхняя кнопка «Назад» и saveHint лежат прямо в body. */
+html.embedded body > button.tbtn:first-of-type,
+html.embedded body > #saveHint {
+  display: none !important;
+}
+html.embedded .quest-layout {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* Фракции: скрываем весь их верхний toolbar, шапка меню остаётся в приложении. */
+html.embedded .toolbar {
+  display: none !important;
+}
+html.embedded .factions-wrap {
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+
+/* Лавка: сохраняем верхнюю панель (кошелёк, выбор героя, «Редактировать»),
+   убираем только её кнопку «Назад». */
+html.embedded .top-bar > .tbtn {
+  display: none !important;
+}
+html.embedded .top-bar {
+  margin-bottom: 12px;
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#181818">
+<title>Фракции</title>
+<link rel="stylesheet" href="/assets/factions-page.css">
+<link rel="stylesheet" href="/assets/embedded-page.css">
+<script>if(location.search.indexOf("embed=1")>=0)document.documentElement.classList.add("embedded");</script>
+</head>
+<body>
+
+<div class="toolbar">
+    <span class="title">Фракции</span>
+    <button class="tbtn" onclick="window.location.href='/'">Назад</button>
+    <span id="saveHint">Сохранено</span>
+</div>
+
+<div class="factions-wrap">
+
+    <aside class="factions-list">
+        <div class="blk">
+            <span class="lbl">Фракции</span>
+            <div class="faction-items" id="factionItems"></div>
+            <form class="faction-add" onsubmit="addFaction(event)">
+                <input id="newFactionInput" placeholder="Новая фракция" maxlength="60">
+                <button class="tbtn primary" type="submit">+</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="factions-main">
+
+        <div class="blk npc-info">
+            <span class="lbl">Имя НПС выбранного</span>
+            <div class="npc-name-row">
+                <input class="inp" id="npcName" placeholder="Имя НПС" oninput="updateNpc(); save();">
+            </div>
+            <textarea id="npcInfo" placeholder="Вся инфа о персонаже: внешность, характер, цели, связи, заметки…" oninput="updateNpc(); save();"></textarea>
+            <div class="npc-divider"><span>Вся инфа</span></div>
+        </div>
+
+        <div class="blk npc-list">
+            <span class="lbl">Перечень НПС</span>
+            <form class="npc-list-head" onsubmit="addNpc(event)">
+                <input id="newNpcName" placeholder="Имя НПС" maxlength="60">
+                <input id="newNpcRole" placeholder="Роль / должность" maxlength="60">
+                <button class="tbtn primary" type="submit">Добавить</button>
+            </form>
+            <div class="npc-rows" id="npcRows"></div>
+        </div>
+
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/factions-page.js"></script>
+</body>
+</html>

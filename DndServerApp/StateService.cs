@@ -1488,9 +1488,28 @@ public static class StateService
         }
 
         // ---------- 4. Пустота: только новые castLog своего PC ----------
-        var oldVoid = J.Obj(oldState["void"]);
-        var newVoid = J.Obj(newState["void"]);
-        var oldLog = J.Arr(oldVoid["castLog"]).OfType<JsonObject>().ToList();
+var oldVoid = J.Obj(oldState["void"]);
+var newVoid = J.Obj(newState["void"]);
+// Герой может сам менять только показываемое значение Ползунком в своём листе
+// (как в исходном листе Site.html). Истинное pct и назначенные побочки остаются за мастером.
+if (ownCharId != null)
+{
+    var ownCharOld = FindChar(oldState, ownCharId);
+    bool canEditVoidShown = ownCharOld == null || J.B(ownCharOld["editAllowed"], true);
+    var incomingVoidEnt = J.Obj(J.Obj(incoming["void"])["ent"]);
+    if (canEditVoidShown && incomingVoidEnt[ownCharId] is JsonObject inOwnVoid && inOwnVoid["shownPct"] != null)
+    {
+        if (newVoid["ent"] is not JsonObject newEnt) { newEnt = new JsonObject(); newVoid["ent"] = newEnt; }
+        if (newEnt[ownCharId] is not JsonObject ownVoidTarget)
+        {
+            ownVoidTarget = new JsonObject { ["pct"] = 0, ["shownPct"] = 0, ["quests"] = new JsonArray() };
+            newEnt[ownCharId] = ownVoidTarget;
+        }
+        double shownV = Math.Clamp(J.D(inOwnVoid["shownPct"], J.D(ownVoidTarget["shownPct"], 0)), 0, 100);
+        ownVoidTarget["shownPct"] = Math.Round(shownV);
+    }
+}
+var oldLog = J.Arr(oldVoid["castLog"]).OfType<JsonObject>().ToList();
         var oldIds = new HashSet<string>(oldLog.Select(l => J.S(l["id"])).Where(x => x.Length > 0));
         if (ownCharId != null && J.Obj(incoming["void"])["castLog"] is JsonArray inCast)
         {

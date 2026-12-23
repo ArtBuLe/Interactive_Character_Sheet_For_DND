@@ -1,4 +1,4 @@
-﻿:root{color-scheme:dark;--bg:#181818;--paper:#1a1a1b;--panel:#1c1c1e;--field:#232325;--line:#56565a;--soft:#303033;--text:#d4d4d6;--bright:#ededef;--muted:#a5a5a9;--accent:#a495f1;--accent-deep:#5d4ad1;--red:#b45b54;--red-hi:#ff9e92;--gold:#e4c26a;--green:#57c26b;--edge:#29292c;--edge2:#38383b;--fieldline:#46464a;--circle:#818186;--wrap:1180px}
+:root{color-scheme:dark;--bg:#181818;--paper:#1a1a1b;--panel:#1c1c1e;--field:#232325;--line:#56565a;--soft:#303033;--text:#d4d4d6;--bright:#ededef;--muted:#a5a5a9;--accent:#a495f1;--accent-deep:#5d4ad1;--red:#b45b54;--red-hi:#ff9e92;--gold:#e4c26a;--green:#57c26b;--edge:#29292c;--edge2:#38383b;--fieldline:#46464a;--circle:#818186;--wrap:1180px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{min-width:0;padding:0 12px 90px;color:var(--text);font:13px/1.35 "Open Sans","Segoe UI",Arial,sans-serif;background:radial-gradient(1100px 560px at 72% -12%,rgba(93,74,209,.13),transparent 62%),radial-gradient(900px 520px at 8% 112%,rgba(180,91,84,.09),transparent 60%),var(--bg);background-attachment:fixed}
@@ -656,3 +656,8 @@ body{padding:0;background:#fff}
 .sheet .blk,.sheet input,.sheet textarea,.sheet select,.sheet .ava{background:#fff!important}
 .sheet textarea{background-image:none!important}
 }
+
+/* Встроенные экраны player-site (Квесты, Фракции, Лавка) — открываются внутри этой же вкладки. */
+#screen:has(> iframe.embed-frame){max-width:var(--wrap)}
+iframe.embed-frame{display:block;width:100%;height:620px;min-height:320px;margin:0;border:0;background:#181818;color-scheme:dark;overflow:hidden}
+@media print{iframe.embed-frame{display:none!important}}

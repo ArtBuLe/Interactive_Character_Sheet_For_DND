@@ -112,14 +112,14 @@
           <form class="entry-form" data-eform="login" autocomplete="off">
             <label class="entry-field"><span class="lbl">Логин</span><input name="username" required autocomplete="username" placeholder="master или player" maxlength="40"></label>
             <label class="entry-field"><span class="lbl">Пароль</span><input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" maxlength="80"></label>
-            <button type="submit" class="tbtn primary entry-submit" ${BUSY ? 'disabled' : ''}>${icon('door')} Войти в игру</button>
+            <button type="submit" class="tbtn primary entry-submit">${icon('door')} Войти в игру</button>
             <div class="entry-hint">Нет аккаунта? <button type="button" class="entry-link" data-eact="tab" data-tab="register">Зарегистрируйтесь как игрок</button> — затем вступите в комнату по коду <code>DND2024</code>.</div>
           </form>` : `
           <form class="entry-form" data-eform="register" autocomplete="off">
             <label class="entry-field"><span class="lbl">Как вас зовут за столом</span><input name="displayName" required autocomplete="nickname" placeholder="Например, Алекс" maxlength="40"></label>
             <label class="entry-field"><span class="lbl">Логин</span><input name="username" required autocomplete="username" placeholder="латиница, цифры, от 3 символов" maxlength="40"></label>
             <label class="entry-field"><span class="lbl">Пароль</span><input name="password" type="password" required autocomplete="new-password" placeholder="не короче 4 символов" minlength="4" maxlength="80"></label>
-            <button type="submit" class="tbtn primary entry-submit" ${BUSY ? 'disabled' : ''}>${icon('plus')} Создать аккаунт</button>
+            <button type="submit" class="tbtn primary entry-submit">${icon('plus')} Создать аккаунт</button>
             <div class="entry-hint">Регистрация создаёт аккаунт игрока. Для входа мастером используйте демо-аккаунт <code>master / master123</code>.</div>
           </form>`}
         </section>
@@ -317,14 +317,14 @@
           <form class="entry-form" data-eform="login" autocomplete="off">
             <label class="entry-field"><span class="lbl">Логин</span><input name="username" required autocomplete="username" placeholder="ваш логин" maxlength="40"></label>
             <label class="entry-field"><span class="lbl">Пароль</span><input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" maxlength="80"></label>
-            <button type="submit" class="tbtn primary entry-submit" ${BUSY ? 'disabled' : ''}>${icon('door')} Войти</button>
+          <button type="submit" class="tbtn primary entry-submit">${icon('door')} Войти</button>
             <div class="entry-hint">Нет аккаунта? <button type="button" class="entry-link" data-eact="tab" data-tab="register">Зарегистрируйтесь</button> — после входа вы попадёте в зал комнат.</div>
           </form>` : `
           <form class="entry-form" data-eform="register" autocomplete="off">
             <label class="entry-field"><span class="lbl">Как вас зовут за столом</span><input name="displayName" required autocomplete="nickname" placeholder="Например, Алекс" maxlength="40"></label>
             <label class="entry-field"><span class="lbl">Логин</span><input name="username" required autocomplete="username" placeholder="латиница, цифры, от 3 символов" maxlength="40"></label>
             <label class="entry-field"><span class="lbl">Пароль</span><input name="password" type="password" required autocomplete="new-password" placeholder="не короче 4 символов" minlength="4" maxlength="80"></label>
-            <button type="submit" class="tbtn primary entry-submit" ${BUSY ? 'disabled' : ''}>${icon('plus')} Создать аккаунт</button>
+          <button type="submit" class="tbtn primary entry-submit">${icon('plus')} Создать аккаунт</button>
             <div class="entry-hint">После регистрации откроется зал комнат. Создайте свою комнату как мастер или выберите комнату и войдите в неё как игрок.</div>
           </form>`}
           <div class="entry-demo-note auth2-demo">Демо-доступ для проверки: <button type="button" class="entry-link" data-eact="demo" data-role="master">демо-мастер</button> · <button type="button" class="entry-link" data-eact="demo" data-role="player">демо-игрок</button>. Аккаунты: <code>master / master123</code>, <code>player / player123</code>.</div>

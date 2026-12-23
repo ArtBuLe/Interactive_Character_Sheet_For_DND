@@ -10,8 +10,4 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- В ветке Server рядом находится отдельное решение backend/ со своими проектами. -->
-    <Compile Remove="backend/**/*.cs" />
-  </ItemGroup>
 </Project>

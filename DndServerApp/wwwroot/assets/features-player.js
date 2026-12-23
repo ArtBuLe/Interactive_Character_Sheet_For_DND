@@ -40,13 +40,6 @@
     }
     const editable = c.editAllowed !== false;
 
-    // Пустота: для игрока сервер уже подставляет shownPct в pct. Подстрахуемся,
-    // чтобы даже при неожиданном ответе на экран не попало истинное значение.
-    const ve = voidEnt(c.id);
-    const shownRaw = ve.shownPct != null ? ve.shownPct : ve.pct;
-    const shown = Math.max(0, Math.min(100, Math.round(Number(shownRaw) || 0)));
-    if (Number(ve.pct) !== shown) ve.pct = shown;
-
     const sub = editable
       ? 'Вы редактируете только свой лист. Изменения автоматически сохраняются в БД; уровень, опыт и монеты меняет мастер или покупки в лавке.'
       : 'Мастер заблокировал редактирование листа: характеристики, способности и заклинания доступны только для просмотра. Заметки, инвентарь и портрет остаются вашими.';
@@ -58,10 +51,6 @@
     return `<section class="sheet">${scrHead('Лист персонажа', sub)}
       ${combatBanner()}
       ${sheetHTML(c)}
-      <div class="void-approx" style="margin-top:12px">
-        <div class="muted" style="display:flex;align-items:flex-start;gap:6px;font-size:10px;line-height:1.5;margin-bottom:6px">${ic('eye')}<span><b style="color:var(--bright)">Примерное развитие пустоты · как вы это ощущаете</b> — точное значение знает только мастер. Ваше ощущение: примерно ${shown}%.</span></div>
-        ${voidBlock(c.id, false)}
-      </div>
     </section>`;
   }
 
