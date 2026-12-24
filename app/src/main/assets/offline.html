@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#181818">
+<title>Dungeon Master Short - подключение к серверу</title>
+<style>
+:root{--bg:#181818;--paper:#1a1a1b;--panel:#1c1c1e;--field:#232325;--line:#56565a;--soft:#303033;--text:#d4d4d6;--bright:#ededef;--muted:#a5a5a9;--accent:#a495f1;--gold:#e4c26a;--green:#57c26b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;padding:0 12px 60px;color:var(--text);font:13px/1.45 "Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(700px 420px at 72% -12%,rgba(93,74,209,.18),transparent 62%),radial-gradient(600px 380px at 8% 112%,rgba(180,91,84,.1),transparent 60%),var(--bg);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:22px 2px 15px;border-bottom:1px solid #29292c}
+header svg{width:34px;height:34px;flex:none}
+.brand b{display:block;font:400 22px/1.15 Georgia,"Times New Roman",serif;color:var(--bright);letter-spacing:.2px}
+.brand span{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+.card{margin-top:18px;padding:18px 16px;border:1px solid #29292c;background:var(--paper)}
+.eyebrow{color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:6px 0 8px;font:400 26px/1.15 Georgia,"Times New Roman",serif;color:var(--bright)}
+.reason{margin:0 0 16px;color:var(--text)}
+.lbl{display:block;margin-bottom:5px;color:var(--bright);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+input{width:100%;height:40px;padding:0 11px;border:1px solid var(--field);border-radius:3px;background:var(--field);color:var(--bright);font:14px/1.2 Consolas,"Courier New",monospace;outline:none}
+input:focus{border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{min-height:38px;padding:0 15px;border:1px solid var(--soft);border-radius:3px;background:var(--panel);color:var(--bright);font:600 12px/1 "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+button.primary{border-color:var(--accent);background:var(--accent);color:#141221}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding-left:8px;padding-right:8px}
+.hint{margin:15px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.hint b{color:var(--text);font-weight:600}
+code{font-family:Consolas,"Courier New",monospace;font-size:10px;color:var(--gold)}
+.steps{margin-top:18px;padding:13px 14px;border-left:2px solid var(--accent);background:rgba(164,149,241,.06)}
+.steps .eyebrow{color:var(--accent)}
+.steps ul{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding-left:25px;margin-top:6px;color:var(--text);font-size:11.5px}
+.steps li:before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;color:var(--gold);font:700 10px/1.5 Consolas,monospace}
+footer{margin-top:16px;color:#77777b;font-size:10px;text-align:center;letter-spacing:.02em}
+.diag{margin-top:14px;border:1px solid #29292c;background:var(--paper);padding:10px 12px}
+.diag summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:600;outline:none}
+.diag pre{margin:9px 0 10px;white-space:pre-wrap;word-break:break-word;color:var(--text);font:11px/1.5 Consolas,"Courier New",monospace;user-select:text;-webkit-user-select:text}
+.diag button{width:100%}
+@media (min-width:480px){body{padding-top:24px}.card{padding:24px 24px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="11" fill="#181818" stroke="#303033"></rect><path d="M32 10l19 10.5v22L32 53 13 42.5v-22z" fill="none" stroke="#a495f1" stroke-width="3" stroke-linejoin="round"></path><path d="M32 21l8.5 18h-17z" fill="none" stroke="#e4c26a" stroke-width="2.6" stroke-linejoin="round"></path></svg>
+    <div class="brand"><b>Dungeon Master Short</b><span>D&amp;D 2024 · Android</span></div>
+  </header>
+
+  <section class="card">
+    <div class="eyebrow">Подключение к серверу</div>
+    <h1>Нет связи с&nbsp;сервером</h1>
+    <p class="reason">{{REASON}}</p>
+    <label class="lbl" for="srv">Адрес сервера</label>
+    <input id="srv" name="srv" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="{{URL}}" onkeydown="if(event.key==='Enter'){event.preventDefault();connect();}">
+    <div class="btns">
+      <button type="button" class="primary" onclick="connect()">Подключиться</button>
+      <button type="button" onclick="discover()">Найти автоматически</button>
+    </div>
+    <p class="hint">Адрес указывайте вместе с портом - он тот же, что у сайта: <code>:5080</code>. Например: <code>http://192.168.0.10:5080</code>.</p>
+  </section>
+
+  <section class="steps">
+    <div class="eyebrow">Чтобы игра была доступна с телефона</div>
+    <ul>
+      <li>Запустите сервер на компьютере - <b>StartServer.bat</b> в папке DndServerApp.</li>
+      <li>Телефон и компьютер должны быть в одной Wi‑Fi сети.</li>
+      <li>Приложение само ищет сервер в вашей локальной сети. Если оно его не нашло, укажите IPv4 компьютера из <b>ipconfig</b> в поле выше и нажмите «Подключиться».</li>
+      <li>Если компьютер и телефон в разных сетях, одного Wi‑Fi недостаточно: нужен доступный извне адрес сервера или общая частная сеть (например, VPN).</li>
+    </ul>
+    <p class="hint">Можно подключаться и по USB с компьютера: <code>adb reverse tcp:5080 tcp:5080</code>, адрес <code>http://127.0.0.1:5080</code>.</p>
+  </section>
+
+  <details class="diag">
+    <summary>Диагностика подключения</summary>
+    <pre>{{DIAG}}</pre>
+    <button type="button" onclick="shareDiag()">Отправить диагностику</button>
+  </details>
+
+  <footer>Dungeon Master Short · Android-приложение использует тот же сервер, что и сайт</footer>
+</div>
+<script>
+function connect(){
+  var v=document.getElementById('srv').value.trim();
+  if(!v){document.getElementById('srv').focus();return;}
+  if(window.DndAndroid){window.DndAndroid.connect(v);}
+}
+function discover(){if(window.DndAndroid){window.DndAndroid.autoDiscover();}}
+function shareDiag(){try{if(window.DndAndroid&&window.DndAndroid.shareDiagnostics){window.DndAndroid.shareDiagnostics();}}catch(e){}}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#181818</color>
+    <color name="panel">#1c1c1e</color>
+    <color name="field">#232325</color>
+    <color name="line">#56565a</color>
+    <color name="soft">#303033</color>
+    <color name="text">#d4d4d6</color>
+    <color name="bright">#ededef</color>
+    <color name="muted">#a5a5a9</color>
+    <color name="accent">#a495f1</color>
+    <color name="accent_deep">#5d4ad1</color>
+    <color name="gold">#e4c26a</color>
+    <color name="icon_bg">#181818</color>
+</resources>
